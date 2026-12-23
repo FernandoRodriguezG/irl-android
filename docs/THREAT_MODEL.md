@@ -22,7 +22,7 @@ First version, phase 0. Mitigations are requirements for later phases unless mar
 | # | Threat | Observed in Moblin | Our mitigation | Phase |
 |---|---|---|---|---|
 | T1 | A `moblin://` link redirects the stream or points remote control at an attacker | Asks for confirmation; refuses while live or recording | Same, plus list hosts and highlight remote control and password changes. Never apply silently | 1 |
-| T2 | Secrets read from storage, backup or export | Settings classes hold many secrets as plain fields, such as `twitchAccessToken`, `obsWebSocketPassword` | Keystore-encrypted store, `allowBackup=false` (done), export without secrets by default | 1 |
+| T2 | Secrets read from storage, backup or export | Settings classes hold many secrets as plain fields, such as `twitchAccessToken`, `obsWebSocketPassword` | Keystore-encrypted store, backups and device transfer disabled (done), export without secrets by default | 1 |
 | T3 | Secrets in logs or crash reports | Not audited | A `Secret` type whose `toString` is redacted; tests on log output; stream URLs always redacted | 1 |
 | T4 | Malformed packets or messages crash the app or exhaust memory | Hand-written parsers for RTMP, SRT, MPEG-TS, RTSP | Length limits, no recursion without a depth cap, fuzzing of every parser in CI | 1+ |
 | T5 | RTMP without TLS exposes the stream key | Allows `rtmp://` | Allow it for compatibility, with a visible warning; prefer `rtmps://` | 1 |

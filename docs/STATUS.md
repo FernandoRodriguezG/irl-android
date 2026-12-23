@@ -1,18 +1,31 @@
 # Status
 
-Phase 0 in progress on branch `claude/nifty-goldberg-11s5h2`.
+Phase 0 is in review: its pull request waits for the owner's approval. Do not start phase 1 before that.
 
 ## Done
 
-- Moblin analyzed at `31ec941`; `PARITY.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `THREAT_MODEL.md` written.
-- `:core:protocol` compiles, its 3 unit tests and detekt pass in a cloud session. Not yet run in CI.
-- CI, CodeQL and Dependabot configured. Not yet run.
+- Moblin analyzed at `31ec941`: `PARITY.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `THREAT_MODEL.md`.
+- `scripts/setup-android-sdk.sh` installs the SDK in about 20 seconds in a cloud session.
+- `:app` (placeholder) and `:core:protocol` (Moblin challenge authentication, 3 unit tests).
 
-## Pending
+## Evidence
 
-- Allow `dl.google.com` in the cloud environment. It serves the Android SDK and the Android Gradle
-  plugin (`maven.google.com` redirects there).
-- `scripts/setup-android-sdk.sh`: write, run and time it (limit: 5 minutes).
-- Compile `:app`. It has never been compiled.
-- Open the phase 0 pull request and wait for approval.
-- Owner decisions: app name and applicationId, `minSdk`.
+| What | Compiled | Tested in CI | Tested on a phone |
+|---|---|---|---|
+| `:core:protocol` | Yes | See the checks of the pull request | Not applicable |
+| `:app` | Yes | No tests yet, only build and lint | No |
+
+## Owner decisions
+
+- App name and applicationId. `irl-android` and `io.github.fernandorodriguezg.irlandroid` are placeholders.
+- `minSdk` 29 (Android 10).
+- Whether to continue as a new project, given that NexusIRL is already an Android port of Moblin.
+- Whether to ask Moblin's author about Moblin Cloud and about compatibility.
+
+## Next
+
+Phase 1, first item: RTMP chunk, AMF0 and FLV in pure Kotlin.
+
+## Phone checklist
+
+1. Install `app-debug.apk` from the CI artifacts. It should open and show the placeholder text.

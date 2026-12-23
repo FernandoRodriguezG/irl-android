@@ -6,7 +6,11 @@ plugins {
 android {
     // Placeholder identity: the final name and applicationId are still to be chosen.
     namespace = "io.github.fernandorodriguezg.irlandroid"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.fernandorodriguezg.irlandroid"
@@ -22,6 +26,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }

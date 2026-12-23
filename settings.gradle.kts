@@ -28,4 +28,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "irl-android"
 
+include(":app")
 include(":core:protocol")
