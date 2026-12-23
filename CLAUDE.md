@@ -11,6 +11,11 @@
 2. Commit the changes.
 3. Push, and check that the push succeeded. Cloud sessions are ephemeral: unpushed work is lost.
 
+## Build and check
+
+Run `./gradlew detekt test :app:lintDebug :app:assembleDebug`, the same command as CI. If the Android SDK
+is missing, run `scripts/setup-android-sdk.sh` and set `ANDROID_HOME=/opt/android-sdk`.
+
 ## Language
 
 Talk to the user in Spanish. Write code, commits and technical documentation in English.
