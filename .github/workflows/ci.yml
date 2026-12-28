@@ -43,6 +43,32 @@ jobs:
           path: '**/build/reports/'
           retention-days: 7
 
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Jazzer runs one fuzz test per process. The normal test run only replays saved inputs.
+        include:
+          - module: protocol:rtmp
+            test: Amf0Test.fuzzDecode
+          - module: protocol:rtmp
+            test: RtmpChunkTest.fuzzRead
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Fuzz
+        env:
+          JAZZER_FUZZ: '1'
+        run: ./gradlew ":${{ matrix.module }}:test" --tests "*${{ matrix.test }}" --no-build-cache --info
+
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
