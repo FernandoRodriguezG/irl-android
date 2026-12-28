@@ -23,9 +23,9 @@ First version, phase 0. Mitigations are requirements for later phases unless mar
 |---|---|---|---|---|
 | T1 | A `moblin://` link redirects the stream or points remote control at an attacker | Asks for confirmation; refuses while live or recording | Same, plus list hosts and highlight remote control and password changes. Never apply silently | 1 |
 | T2 | Secrets read from storage, backup or export | Settings classes hold many secrets as plain fields, such as `twitchAccessToken`, `obsWebSocketPassword` | Keystore-encrypted store, backups and device transfer disabled (done), export without secrets by default | 1 |
-| T3 | Secrets in logs or crash reports | Not audited | A `Secret` type whose `toString` is redacted; tests on log output; stream URLs always redacted | 1 |
-| T4 | Malformed packets or messages crash the app or exhaust memory | Hand-written parsers for RTMP, SRT, MPEG-TS, RTSP | Length limits, no recursion without a depth cap, fuzzing of every parser in CI. Done for AMF0 and RTMP chunks, with a cap on message size and chunk streams | 1+ |
-| T5 | RTMP without TLS exposes the stream key | Allows `rtmp://` | Allow it for compatibility, with a visible warning; prefer `rtmps://` | 1 |
+| T3 | Secrets in logs or crash reports | Not audited | A `Secret` type whose `toString` is redacted; tests on log output; stream URLs always redacted. Done for RTMP URLs and server errors | 1 |
+| T4 | Malformed packets or messages crash the app or exhaust memory | Hand-written parsers for RTMP, SRT, MPEG-TS, RTSP | Length limits, no recursion without a depth cap, fuzzing of every parser in CI. Done for the RTMP client, with a cap on message size and chunk streams | 1+ |
+| T5 | RTMP without TLS exposes the stream key | Allows `rtmp://` | Allow it for compatibility, with a visible warning; prefer `rtmps://`. The client verifies the certificate and its host name, which `SSLSocket` does not do by default | 1 |
 | T6 | Offline guessing of the remote control password from a captured handshake | Unsalted `SHA256(password)` is the AES-GCM key, and the handshake is a fast hash | The protocol is fixed by compatibility: generate long random passwords and recommend `wss://` | 5 |
 | T7 | Weak Moblink password | The default password is `1234` | Generate a random one; warn when a short one is entered | 5 |
 | T8 | Open local servers (RTMP, SRT, remote control) reached by strangers | Listens on the local network | Off by default, authenticated, visible indicator while listening | 5-6 |

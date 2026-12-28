@@ -7,3 +7,8 @@ style:
   MagicNumber:
     # Protocol code is made of sizes, shifts and masks. Naming each of them hides the format.
     active: false
+
+complexity:
+  TooManyFunctions:
+    # Small private helpers are good. Only a large public surface is a problem.
+    ignorePrivate: true

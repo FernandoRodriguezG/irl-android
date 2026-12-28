@@ -21,7 +21,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | Microphone capture, mute, mic selection | `HK/Media/Audio/AudioUnit.swift`, `ModelAudio.swift` | `AudioRecord`, `AudioDeviceInfo` | P0 | M | Not started |
 | AAC and Opus encoding | `HK/Codec/Audio/AudioEncoder.swift` | `MediaCodec` | P0 | S | Not started |
 | RTMP: AMF0 and chunk streams | `HK/Rtmp/Amf/Amf.swift`, `RtmpChunk.swift` | `:protocol:rtmp` | P0 | M | CI-tested |
-| RTMP(S): FLV tags, handshake, publish session | `HK/Rtmp/RtmpStream.swift`, `RtmpSocket.swift`, `HK/Flv/Flv.swift` | `:protocol:rtmp`, `SSLSocket` | P0 | L | Not started |
+| RTMP(S): FLV tags, handshake, publish session | `HK/Rtmp/RtmpStream.swift`, `RtmpSocket.swift`, `HK/Flv/Flv.swift` | `:protocol:rtmp`, `SSLSocket`. Missing: Adobe login in the URL (`authmod=adobe`) and Opus | P0 | L | CI-tested |
 | Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose | P0 | M | Not started |
 | Streaming in background | `UIBackgroundModes` in `Info.plist` | Foreground service, types `camera` and `microphone` | P0 | M | Not started |
 | Secret storage | `Various/Keychain.swift` | Android Keystore (AES-GCM) | P0 | S | Not started |

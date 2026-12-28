@@ -4,3 +4,13 @@ import java.io.IOException
 
 /** The peer sent something that is not valid RTMP. The connection cannot be used any more. */
 class RtmpProtocolException(message: String) : IOException(message)
+
+/** The server answered, but refused the stream. Trying again only helps if something changes. */
+class RtmpRejectedException(val code: String, description: String?) :
+    IOException(listOfNotNull(code, description).joinToString(": "))
+
+/** The server did not answer, or stopped taking data. */
+class RtmpTimeoutException(message: String) : IOException(message)
+
+/** The server closed the connection. */
+class RtmpClosedException : IOException("The server closed the connection")
