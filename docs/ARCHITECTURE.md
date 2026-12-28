@@ -48,6 +48,7 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | `RtmpSession` does no networking: bytes in, bytes out | The whole conversation can be unit tested and fuzzed without sockets. `RtmpClient` adds the socket, TLS and timeouts |
 | `Camera.capture` runs until its coroutine is cancelled | Same shape as `RtmpClient.publish`. The camera is always closed before the next one uses the surface |
 | Picture and sound use the clock of `System.nanoTime()` | They only stay together with one clock. Camera times are converted if needed, and audio times follow what the microphone reports |
+| The preview follows the screen, the stream follows the motion sensor | With automatic rotation off the screen does not turn, and viewers would see the picture sideways |
 | A slow network drops video until the next key frame | Later frames depend on the dropped ones. Adaptive bitrate comes in phase 2 |
 | Emulator tests in CI | They prove that Camera2 and OpenGL work together. They say nothing about real sensors, lenses or speed |
 | Jazzer for fuzzing | Guided by coverage and runs as a JUnit test, so saved crashes become regression tests |

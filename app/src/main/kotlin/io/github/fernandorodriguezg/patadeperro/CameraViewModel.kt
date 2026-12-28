@@ -11,11 +11,13 @@ import io.github.fernandorodriguezg.patadeperro.media.CameraException
 import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.EncoderException
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
+import io.github.fernandorodriguezg.patadeperro.media.deviceRotation
 import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
 import io.github.fernandorodriguezg.patadeperro.streaming.StreamSettings
 import io.github.fernandorodriguezg.patadeperro.streaming.broadcast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,7 +63,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         mutableState.update { it.copy(problem = null) }
         try {
             // Like switchMap: a new value cancels the previous camera, and waits until it is closed.
-            state.map { it.facing }.distinctUntilChanged().collectLatest { capture(it) }
+            coroutineScope {
+                launch { deviceRotation(getApplication()).collect(renderer::setDeviceRotation) }
+                state.map { it.facing }.distinctUntilChanged().collectLatest { capture(it) }
+            }
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: CameraException) {

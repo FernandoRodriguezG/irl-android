@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.media.Image
 import android.media.ImageReader
+import android.view.Surface
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -25,14 +26,32 @@ class VideoRendererTest {
         }
     }
 
-    private fun render(renderer: VideoRenderer, colors: List<Int>): List<String> =
+    /** With automatic rotation off, the screen stays as it is when the user turns the device. */
+    @Test
+    fun encoderFollowsTheDeviceAndNotTheScreen() {
+        val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.WHITE)
+        VideoRenderer().use { renderer ->
+            renderer.setInputSize(VideoSize(SIZE, SIZE))
+            renderer.setDisplayRotation(0)
+            renderer.setDeviceRotation(90)
+            val turned = List(4) { colors[(it + 1) % 4] }
+            assertEquals(turned.map(Integer::toHexString), render(renderer, colors, renderer::setEncoder))
+            assertEquals(colors.map(Integer::toHexString), render(renderer, colors))
+        }
+    }
+
+    private fun render(
+        renderer: VideoRenderer,
+        colors: List<Int>,
+        setOutput: (Surface?, VideoSize) -> Unit = renderer::setPreview,
+    ): List<String> =
         ImageReader.newInstance(SIZE, SIZE, PixelFormat.RGBA_8888, 3).use { reader ->
-            renderer.setPreview(reader.surface, VideoSize(SIZE, SIZE))
+            setOutput(reader.surface, VideoSize(SIZE, SIZE))
             draw(renderer, colors)
             // The first image can still show the previous frame, so give the new one time to arrive.
             Thread.sleep(1000)
             val corners = checkNotNull(reader.acquireLatestImage()) { "Nothing was drawn" }.use { it.corners() }
-            renderer.setPreview(null, VideoSize(SIZE, SIZE))
+            setOutput(null, VideoSize(SIZE, SIZE))
             corners
         }
 

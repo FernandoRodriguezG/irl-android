@@ -24,7 +24,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | `:protocol:rtmp`, RTMP | Yes | See the checks of the pull request, includes a real server | Not yet |
 | `:protocol:rtmp`, RTMPS | Yes | Only against our own test server | Not yet |
 | `:media` and `:app`, camera preview | Yes | See the checks of the pull request, on emulators with a simulated camera | Works on the Pixel Fold (owner, 2026-12-28) |
-| Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Not yet |
+| Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Live on Twitch from the Pixel Fold, with sound in sync, also after switching cameras, zooming and turning (owner, 2026-12-28). The picture was sideways, fixed but not tried again |
 
 ## Owner decisions
 
@@ -50,9 +50,10 @@ stream key and a settings screen.
 Test phone: Pixel Fold (first generation), Android 17.
 
 1. Stream to a private or unlisted broadcast for five minutes. Use the `rtmps://` address of the platform.
-2. Clap in front of the camera. In the recording, sound and picture must match, also at the end.
-3. While live, switch cameras, zoom and turn the phone. The stream must go on.
-4. Start with the phone upright, and again sideways. The video must have that shape.
+2. Clap after some minutes too. Sound and picture must still match.
+3. Turn the phone while live. The picture must stay upright, with black bars if the shape does not fit.
+4. With automatic rotation off, start with the phone upright, and again sideways. The video must have that
+   shape and be upright.
 5. Enter a wrong stream key. The app must show an error and must not show the key.
 6. Press Stop. The platform must end the broadcast, and a second one must work.
 7. Note whether the phone gets hot.

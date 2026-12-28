@@ -36,6 +36,7 @@ class VideoRenderer : AutoCloseable {
     private val textureMatrix = FloatArray(16)
     private var inputSize = VideoSize(16, 9)
     private var displayRotation = 0
+    private var deviceRotation: Int? = null
     private var preview: Output? = null
     private var encoder: Output? = null
     private var lastEncodedTime = 0L
@@ -56,9 +57,9 @@ class VideoRenderer : AutoCloseable {
         }
     }
 
-    /** Whether the picture is taller than wide, as the user sees it now. */
+    /** Whether the picture for the encoder is taller than wide, as the user holds the device now. */
     val isPortrait: Boolean
-        get() = runAndWait { uprightSize(pictureSize(), displayRotation).let { it.height > it.width } }
+        get() = runAndWait { uprightSize(pictureSize(), encoderRotation()).let { it.height > it.width } }
 
     /** The size of the frames, as the camera delivers them. */
     fun setInputSize(size: VideoSize) = update {
@@ -74,6 +75,12 @@ class VideoRenderer : AutoCloseable {
             drawPreview()
         }
     }
+
+    /**
+     * How the user holds the device, see [deviceRotation]. Viewers must see an upright picture even if the
+     * screen does not turn. Until this is known, the encoder follows the screen.
+     */
+    fun setDeviceRotation(degrees: Int) = update { deviceRotation = degrees }
 
     /** Draws to [surface] from now on, or nowhere if null. Afterwards the old surface is no longer in use. */
     fun setPreview(surface: Surface?, size: VideoSize) = update {
@@ -126,21 +133,21 @@ class VideoRenderer : AutoCloseable {
         // Encoders fail if time goes back, which can happen when the user switches cameras.
         if (time > lastEncodedTime) {
             lastEncodedTime = time
-            draw(output, time)
+            draw(output, encoderRotation(), time)
         }
     }
 
     private fun drawPreview() {
-        preview?.let { draw(it, time = null) }
+        preview?.let { draw(it, displayRotation, time = null) }
     }
 
-    private fun draw(output: Output, time: Long?) {
+    private fun draw(output: Output, rotation: Int, time: Long?) {
         egl.makeCurrent(output.eglSurface)
         GLES20.glViewport(0, 0, output.size.width, output.size.height)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         if (hasFrame) {
-            drawFrame(output.size)
+            drawFrame(output.size, rotation)
         }
         time?.let { egl.setTime(output.eglSurface, it) }
         if (!egl.swapBuffers(output.eglSurface)) {
@@ -149,13 +156,15 @@ class VideoRenderer : AutoCloseable {
         }
     }
 
-    private fun drawFrame(outputSize: VideoSize) {
+    private fun drawFrame(outputSize: VideoSize, rotation: Int) {
         GLES20.glUseProgram(program)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "matrix"), 1, false, textureMatrix, 0)
-        setAttribute("position", quadPositions(pictureSize(), displayRotation, outputSize))
+        setAttribute("position", quadPositions(pictureSize(), rotation, outputSize))
         setAttribute("corner", TEXTURE_CORNERS)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
     }
+
+    private fun encoderRotation() = deviceRotation ?: displayRotation
 
     private fun pictureSize() = if (isSideways(textureMatrix)) inputSize.rotated() else inputSize
 
