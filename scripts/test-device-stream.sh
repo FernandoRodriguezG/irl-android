@@ -14,14 +14,21 @@ start_server
 stop_server
 
 file=$(ls "$work"/recordings/h264-*.mp4)
-errors=$(ffmpeg -nostdin -v error -i "$file" -f null - 2>&1)
+# Counting frames decodes them all, so this also reports damaged ones. "ffmpeg -f null" would not do: it
+# rounds times to a fixed frame rate and then complains about the irregular frames of a slow emulator.
 ffprobe -v error -count_frames -of json \
-  -show_entries stream=codec_name,profile,width,height,sample_rate,channels,start_time,duration,nb_read_frames "$file" \
-  | tee "$work/streams.json"
+  -show_entries stream=codec_name,profile,width,height,sample_rate,channels,start_time,duration,nb_read_frames \
+  "$file" 2> "$work/errors" | tee "$work/streams.json"
+errors=$(cat "$work/errors")
 if [ -n "$errors" ]; then
   echo "The recording has errors: $errors"
   exit 1
 fi
+for stream in v a; do
+  ffprobe -v error -select_streams $stream -show_entries packet=pts -of csv=p=0 "$file" | tr -d , \
+    | awk -v s=$stream 'NR > 1 && $1 <= last { print "Time does not advance in stream " s " at " $1; bad = 1 }
+        { last = $1 } END { exit bad }'
+done
 python3 - "$work/streams.json" << 'PY'
 import json, sys
 
