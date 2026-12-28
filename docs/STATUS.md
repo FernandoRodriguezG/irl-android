@@ -1,6 +1,7 @@
 # Status
 
-Phase 0 is in review: its pull request waits for the owner's approval. Do not start phase 1 before that.
+Phase 0 is in review. Its open points are the app name, the phone check and merging pull request 1.
+Do not start phase 1 before the owner approves the merge.
 
 ## Done
 
@@ -17,9 +18,16 @@ Phase 0 is in review: its pull request waits for the owner's approval. Do not st
 
 ## Owner decisions
 
-- App name and applicationId. `irl-android` and `io.github.fernandorodriguezg.irlandroid` are placeholders.
+Decided on 2026-12-28:
+
+- Continue as an independent project, although NexusIRL is already an Android port of Moblin.
 - `minSdk` 29 (Android 10).
-- Whether to continue as a new project, given that NexusIRL is already an Android port of Moblin.
+- The architecture in `ARCHITECTURE.md`, including Camera2 instead of CameraX.
+
+Open:
+
+- App name and applicationId. The owner wants a colloquial Mexican name. `irl-android` and
+  `io.github.fernandorodriguezg.irlandroid` are placeholders.
 - Whether to ask Moblin's author about Moblin Cloud and about compatibility.
 
 ## Next

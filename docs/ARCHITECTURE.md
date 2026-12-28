@@ -1,6 +1,6 @@
 # Architecture
 
-Status: proposal, pending the owner's approval. Only `:app` (placeholder) and `:core:protocol` exist.
+Status: approved by the owner on 2026-12-28. Only `:app` (placeholder) and `:core:protocol` exist.
 
 ## What the Moblin code shows
 
@@ -41,7 +41,7 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | Foreground service owns the session | The stream must survive when the activity is recreated. Android requires it to start while the app is visible |
 | `StateFlow` with one-way data flow | Close to React state: the UI renders state and sends events |
 | Manual dependency injection at first | Fewer concepts while learning Kotlin. Hilt can be added when the wiring hurts |
-| `minSdk` 29 (Android 10) | TLS 1.3 by default and thermal status APIs. To be confirmed by the owner |
+| `minSdk` 29 (Android 10) | TLS 1.3 by default and thermal status APIs. |
 | Bonding with `ConnectivityManager.requestNetwork` | Keeps cellular up while on Wi-Fi; each UDP socket is bound to one `Network` |
 
 ## Wire compatibility
