@@ -27,12 +27,12 @@ class VideoRendererTest {
 
     private fun render(renderer: VideoRenderer, colors: List<Int>): List<String> =
         ImageReader.newInstance(SIZE, SIZE, PixelFormat.RGBA_8888, 3).use { reader ->
-            renderer.setOutput(reader.surface, VideoSize(SIZE, SIZE))
+            renderer.setPreview(reader.surface, VideoSize(SIZE, SIZE))
             draw(renderer, colors)
             // The first image can still show the previous frame, so give the new one time to arrive.
             Thread.sleep(1000)
             val corners = checkNotNull(reader.acquireLatestImage()) { "Nothing was drawn" }.use { it.corners() }
-            renderer.setOutput(null, VideoSize(SIZE, SIZE))
+            renderer.setPreview(null, VideoSize(SIZE, SIZE))
             corners
         }
 

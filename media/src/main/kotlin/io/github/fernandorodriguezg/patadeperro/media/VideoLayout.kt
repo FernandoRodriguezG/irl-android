@@ -9,6 +9,10 @@ import kotlin.math.min
  */
 internal fun isSideways(textureMatrix: FloatArray): Boolean = abs(textureMatrix[0]) < abs(textureMatrix[1])
 
+/** The size of the picture as the user sees it, after the screen has turned by [displayRotation] degrees. */
+internal fun uprightSize(input: VideoSize, displayRotation: Int): VideoSize =
+    if (displayRotation % 180 == 0) input else input.rotated()
+
 /**
  * Where to draw the four corners of the picture so that it is upright, whole and centered in the output.
  *
@@ -18,7 +22,7 @@ internal fun isSideways(textureMatrix: FloatArray): Boolean = abs(textureMatrix[
  */
 internal fun quadPositions(input: VideoSize, displayRotation: Int, output: VideoSize): FloatArray {
     require(displayRotation in setOf(0, 90, 180, 270)) { "Invalid rotation $displayRotation" }
-    val upright = if (displayRotation % 180 == 0) input else input.rotated()
+    val upright = uprightSize(input, displayRotation)
     val scale = min(output.width.toFloat() / upright.width, output.height.toFloat() / upright.height)
     val halfWidth = upright.width * scale / output.width
     val halfHeight = upright.height * scale / output.height

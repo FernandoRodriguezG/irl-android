@@ -1,0 +1,58 @@
+# Sourced by the test scripts. Provides start_server and stop_server for MediaMTX, a real media server, which
+# accepts rtmp://127.0.0.1:19350/h264 and /h265 and records them in $work/recordings.
+
+MEDIAMTX_VERSION=v1.23.0
+MEDIAMTX_SHA256=cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc
+
+work=$(mktemp -d)
+server=
+
+stop_server() {
+  if [ -n "$server" ]; then
+    kill "$server" 2> /dev/null || true
+    wait "$server" 2> /dev/null || true
+    server=
+  fi
+}
+
+cleanup() {
+  stop_server
+  rm -rf "${work:?}"
+}
+trap cleanup EXIT
+
+start_server() {
+  curl -fsSL --retry 3 -o "$work/server.tar.gz" \
+    "https://github.com/bluenviron/mediamtx/releases/download/$MEDIAMTX_VERSION/mediamtx_${MEDIAMTX_VERSION}_linux_amd64.tar.gz"
+  echo "$MEDIAMTX_SHA256  $work/server.tar.gz" | sha256sum -c -
+  tar xzf "$work/server.tar.gz" -C "$work" mediamtx
+  cat > "$work/server.yml" << YML
+rtmpAddress: 127.0.0.1:19350
+rtsp: false
+hls: false
+webrtc: false
+srt: false
+moq: false
+authInternalUsers:
+  - user: any
+    permissions:
+      - action: publish
+        path: h264
+      - action: publish
+        path: h265
+pathDefaults:
+  record: true
+  recordPath: $work/recordings/%path-%s-%f
+  recordFormat: fmp4
+paths:
+  all_others:
+YML
+  "$work/mediamtx" "$work/server.yml" > "$work/server.log" 2>&1 &
+  server=$!
+  for _ in $(seq 50); do
+    if grep -q '\[RTMP\].*listener' "$work/server.log"; then return; fi
+    sleep 0.1
+  done
+  cat "$work/server.log"
+  return 1
+}

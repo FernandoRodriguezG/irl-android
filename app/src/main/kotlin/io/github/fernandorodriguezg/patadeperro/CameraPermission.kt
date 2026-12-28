@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,23 +31,28 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
-/** Shows [content] once the user allows the camera. */
+private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+
+/** Shows [content] once the user allows the camera and the microphone. */
 @Composable
-fun CameraPermission(content: @Composable () -> Unit) {
+fun CapturePermissions(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
-    fun isAllowed() = context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    fun isAllowed(permission: String) =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+    fun areAllowed() = PERMISSIONS.all { isAllowed(it) }
 
-    var allowed by remember { mutableStateOf(isAllowed()) }
-    // After a second refusal Android stops asking, and only the system settings can allow the camera.
+    var allowed by remember { mutableStateOf(areAllowed()) }
+    // After a second refusal Android stops asking, and only the system settings can allow it.
     var isBlocked by rememberSaveable { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(RequestPermission()) { granted ->
-        allowed = granted
-        isBlocked = !granted && activity != null &&
-            !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
+    val request = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
+        allowed = areAllowed()
+        isBlocked = activity != null && PERMISSIONS.any {
+            !isAllowed(it) && !ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
+        }
     }
     // The user may come back from the settings.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = isAllowed() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = areAllowed() }
 
     if (allowed) {
         content()
@@ -61,7 +66,7 @@ fun CameraPermission(content: @Composable () -> Unit) {
             val app = Uri.fromParts("package", context.packageName, null)
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
         } else {
-            request.launch(Manifest.permission.CAMERA)
+            request.launch(PERMISSIONS)
         }
     }
 }

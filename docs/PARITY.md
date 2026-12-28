@@ -15,11 +15,11 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 
 | Feature | Swift source | Android equivalent | Prio | Diff | Status |
 |---|---|---|---|---|---|
-| Camera capture, lens switch, zoom, torch, focus. Missing: torch, focus, zoom presets, stabilization | `HK/Media/Video/VideoCaptureSession.swift`, `Various/Model/ModelCamera.swift`, `ModelZoom.swift` | Camera2 | P0 | L | CI-tested (emulator) |
-| Video pipeline and preview. Missing: the encoder output | `HK/Media/Video/VideoUnit.swift`, `PreviewView.swift` | OpenGL ES + `SurfaceTexture` | P0 | L | CI-tested (emulator) |
-| H.264 / H.265 encoding, ABR/CBR/VBR | `HK/Codec/Video/VideoEncoder.swift` | `MediaCodec` with surface input | P0 | M | Not started |
-| Microphone capture, mute, mic selection | `HK/Media/Audio/AudioUnit.swift`, `ModelAudio.swift` | `AudioRecord`, `AudioDeviceInfo` | P0 | M | Not started |
-| AAC and Opus encoding | `HK/Codec/Audio/AudioEncoder.swift` | `MediaCodec` | P0 | S | Not started |
+| Camera capture, lens switch, zoom, torch, focus. Missing: torch, focus, zoom presets, stabilization | `HK/Media/Video/VideoCaptureSession.swift`, `Various/Model/ModelCamera.swift`, `ModelZoom.swift` | Camera2 | P0 | L | Phone-tested |
+| Video pipeline and preview | `HK/Media/Video/VideoUnit.swift`, `PreviewView.swift` | OpenGL ES + `SurfaceTexture` | P0 | L | Phone-tested (preview) |
+| H.264 / H.265 encoding, ABR/CBR/VBR. Missing: a way to choose | `HK/Codec/Video/VideoEncoder.swift` | `MediaCodec` with surface input | P0 | M | H.264 CI-tested (emulator), H.265 compiled |
+| Microphone capture, mute, mic selection. Missing: mute and selection | `HK/Media/Audio/AudioUnit.swift`, `ModelAudio.swift` | `AudioRecord`, `AudioDeviceInfo` | P0 | M | CI-tested (emulator) |
+| AAC and Opus encoding. Missing: Opus | `HK/Codec/Audio/AudioEncoder.swift` | `MediaCodec` | P0 | S | CI-tested (emulator) |
 | RTMP: AMF0 and chunk streams | `HK/Rtmp/Amf/Amf.swift`, `RtmpChunk.swift` | `:protocol:rtmp` | P0 | M | CI-tested |
 | RTMP(S): FLV tags, handshake, publish session | `HK/Rtmp/RtmpStream.swift`, `RtmpSocket.swift`, `HK/Flv/Flv.swift` | `:protocol:rtmp`, `SSLSocket`. Missing: Adobe login in the URL (`authmod=adobe`) and Opus | P0 | L | CI-tested |
 | Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose | P0 | M | Not started |

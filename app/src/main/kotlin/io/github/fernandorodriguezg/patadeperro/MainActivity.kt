@@ -9,13 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 
 class MainActivity : ComponentActivity() {
-    @SuppressLint("MissingPermission") // Lint cannot see that CameraPermission checks it.
+    @SuppressLint("MissingPermission") // Lint cannot see that CapturePermissions checks it.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                CameraPermission {
+                CapturePermissions {
                     CameraScreen()
                 }
             }

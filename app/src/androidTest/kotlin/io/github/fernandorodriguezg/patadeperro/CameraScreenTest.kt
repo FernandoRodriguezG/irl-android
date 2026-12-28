@@ -18,7 +18,8 @@ import kotlin.test.assertTrue
 /** Starts the real app and looks at the screen. Needs a device or emulator with a camera. */
 class CameraScreenTest {
     @get:Rule
-    val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    val permission: GrantPermissionRule =
+        GrantPermissionRule.grant(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
     private val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
 

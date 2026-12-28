@@ -1,0 +1,67 @@
+package io.github.fernandorodriguezg.patadeperro.streaming
+
+import android.Manifest
+import android.media.MediaFormat
+import androidx.annotation.RequiresPermission
+import io.github.fernandorodriguezg.patadeperro.media.AUDIO_SAMPLE_RATE
+import io.github.fernandorodriguezg.patadeperro.media.VideoEncoderSettings
+import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
+import io.github.fernandorodriguezg.patadeperro.media.encodeMicrophone
+import io.github.fernandorodriguezg.patadeperro.media.encodeVideo
+import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpClient
+import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpMetadata
+import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
+import io.github.fernandorodriguezg.patadeperro.rtmp.VideoCodec
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * Streams what [renderer] draws, with the microphone, until [stop] completes. The shape of the video, upright
+ * or sideways, is decided at the start because servers do not expect it to change.
+ *
+ * [onLive] is called when the server accepts the stream. Throws `IOException` for network problems and
+ * `EncoderException` for problems of the device.
+ */
+@RequiresPermission(Manifest.permission.RECORD_AUDIO)
+suspend fun broadcast(
+    url: RtmpUrl,
+    settings: StreamSettings,
+    renderer: VideoRenderer,
+    stop: Job,
+    onLive: () -> Unit = {},
+) = coroutineScope {
+    val size = if (renderer.isPortrait) settings.size.rotated() else settings.size
+    val mimeType = when (settings.codec) {
+        VideoCodec.H264 -> MediaFormat.MIMETYPE_VIDEO_AVC
+        VideoCodec.H265 -> MediaFormat.MIMETYPE_VIDEO_HEVC
+    }
+    val video = VideoEncoderSettings(mimeType, size, settings.fps, settings.videoBitrate)
+    val metadata = RtmpMetadata(
+        videoCodec = settings.codec,
+        width = size.width,
+        height = size.height,
+        fps = settings.fps.toDouble(),
+        videoBitrate = settings.videoBitrate,
+        audioBitrate = settings.audioBitrate,
+        audioSampleRate = AUDIO_SAMPLE_RATE,
+    )
+    val packager = StreamPackager(settings.codec)
+    val live = CompletableDeferred<Unit>()
+    launch {
+        live.await()
+        launch { encodeVideo(renderer, video, packager::addVideo) }
+        launch { encodeMicrophone(settings.audioBitrate, packager::addAudio) }
+    }
+    launch {
+        stop.join()
+        packager.close()
+    }
+    RtmpClient().publish(url, metadata, packager.tags) {
+        onLive()
+        live.complete(Unit)
+    }
+    coroutineContext.cancelChildren()
+}

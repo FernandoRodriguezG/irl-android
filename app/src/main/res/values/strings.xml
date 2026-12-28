@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pata de Perro</string>
-    <string name="permission_reason">Pata de Perro needs the camera to show and stream video.\n\nUnofficial Android port of Moblin.</string>
-    <string name="permission_allow">Allow camera</string>
+    <string name="permission_reason">Pata de Perro needs the camera and the microphone to stream.\n\nUnofficial Android port of Moblin.</string>
+    <string name="permission_allow">Allow</string>
     <string name="permission_settings">Open settings</string>
     <string name="camera_retry">Try again</string>
     <string name="camera_switch">Switch camera</string>
     <string name="zoom_level">%1$.1fx</string>
+    <string name="live_start">Go live</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_cancel">Cancel</string>
+    <string name="live_server">Server</string>
+    <string name="live_key">Stream key</string>
+    <string name="live_unencrypted">This server is not encrypted. Others on the network could see your stream key. Use rtmps:// if your platform offers it.</string>
+    <string name="live_connecting">Connecting…</string>
+    <string name="live_stopping">Stopping…</string>
+    <string name="live_on">LIVE</string>
 </resources>

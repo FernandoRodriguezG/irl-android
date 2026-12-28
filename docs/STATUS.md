@@ -8,9 +8,12 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 - `scripts/setup-android-sdk.sh` installs the SDK in about 20 seconds in a cloud session.
 - `:protocol:rtmp`: publishes H.264 or H.265 with AAC over RTMP and RTMPS. Unit tests, 3 fuzz targets, and
   `scripts/test-rtmp-interop.sh`, which publishes to MediaMTX and compares every recorded frame.
-- `:media`: Camera2 to OpenGL to screen. 7 unit tests, and device tests that CI runs on emulators with
-  Android 10 and 15.
-- `:app`: camera permission, preview, camera switch and pinch zoom.
+- `:media`: Camera2 to OpenGL to screen and to the video encoder, and microphone to AAC. Unit tests, and
+  device tests that CI runs on emulators with Android 10 and 15.
+- `:streaming`: joins camera, microphone and RTMP. `scripts/test-device-stream.sh` streams from an emulator
+  to MediaMTX and checks the recording.
+- `:app`: permissions, preview, camera switch, pinch zoom, and "Go live" with server and stream key. The
+  stream is H.264 at 720p, 30 fps and 3 Mbit/s, and ends when the user leaves the app.
 - `:core:protocol` (Moblin challenge authentication), 3 unit tests.
 
 ## Evidence
@@ -18,9 +21,10 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | What | Compiled | Tested in CI | Tested on a phone |
 |---|---|---|---|
 | `:core:protocol` | Yes | See the checks of the pull request | Not applicable |
-| `:protocol:rtmp`, RTMP | Yes | See the checks of the pull request, includes a real server | The app does not use it yet |
-| `:protocol:rtmp`, RTMPS | Yes | Only against our own test server | The app does not use it yet |
-| `:media` and `:app`, camera preview | Yes | See the checks of the pull request, on emulators with a simulated camera | Not yet. Name and icon confirmed (owner, 2026-12-28) |
+| `:protocol:rtmp`, RTMP | Yes | See the checks of the pull request, includes a real server | Not yet |
+| `:protocol:rtmp`, RTMPS | Yes | Only against our own test server | Not yet |
+| `:media` and `:app`, camera preview | Yes | See the checks of the pull request, on emulators with a simulated camera | Works on the Pixel Fold (owner, 2026-12-28) |
+| Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Not yet |
 
 ## Owner decisions
 
@@ -38,16 +42,17 @@ Open:
 
 ## Next
 
-Phase 1: the video and audio encoders, with one shared clock, which feed `RtmpClient`. Not yet
-tried: Twitch, YouTube and Kick, which need a stream key of the owner and the app on a phone.
+Phase 1: foreground service, so that the stream survives leaving the app. Then encrypted storage for the
+stream key and a settings screen.
 
 ## Phone checklist
 
 Test phone: Pixel Fold (first generation), Android 17.
 
-1. Allow the camera. The preview must be upright, sharp and not stretched.
-2. Turn the phone to each side and upside down. The picture must stay upright.
-3. Open and close the phone while the preview runs, on both screens.
-4. Pinch to zoom, also below 1x for the wide lens. Watch for a jump when the lens changes.
-5. Switch to the front camera and back. It must look like a mirror.
-6. Leave the app for another one that uses the camera, and come back.
+1. Stream to a private or unlisted broadcast for five minutes. Use the `rtmps://` address of the platform.
+2. Clap in front of the camera. In the recording, sound and picture must match, also at the end.
+3. While live, switch cameras, zoom and turn the phone. The stream must go on.
+4. Start with the phone upright, and again sideways. The video must have that shape.
+5. Enter a wrong stream key. The app must show an error and must not show the key.
+6. Press Stop. The platform must end the broadcast, and a second one must work.
+7. Note whether the phone gets hot.

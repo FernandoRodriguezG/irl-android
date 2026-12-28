@@ -31,13 +31,13 @@ class CameraTest {
     fun showsThePictureOfEachCamera() {
         VideoRenderer().use { renderer ->
             ImageReader.newInstance(screen.width, screen.height, PixelFormat.RGBA_8888, 3).use { reader ->
-                renderer.setOutput(reader.surface, screen)
+                renderer.setPreview(reader.surface, screen)
                 runBlocking {
                     for (facing in listOf(CameraFacing.BACK, CameraFacing.FRONT, CameraFacing.BACK)) {
                         showPicture(facing, renderer, reader)
                     }
                 }
-                renderer.setOutput(null, screen)
+                renderer.setPreview(null, screen)
             }
         }
     }
