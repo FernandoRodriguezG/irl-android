@@ -2,3 +2,8 @@ naming:
   FunctionNaming:
     # Composable functions are PascalCase by convention.
     ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Protocol code is made of sizes, shifts and masks. Naming each of them hides the format.
+    active: false

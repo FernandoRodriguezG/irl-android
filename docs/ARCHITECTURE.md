@@ -1,6 +1,7 @@
 # Architecture
 
-Status: approved by the owner on 2026-12-28. Only `:app` (placeholder) and `:core:protocol` exist.
+Status: approved by the owner on 2026-12-28. `:app` (placeholder), `:core:protocol` and `:protocol:rtmp`
+exist so far.
 
 ## What the Moblin code shows
 
@@ -43,6 +44,8 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | Manual dependency injection at first | Fewer concepts while learning Kotlin. Hilt can be added when the wiring hurts |
 | `minSdk` 29 (Android 10) | TLS 1.3 by default and thermal status APIs. |
 | Bonding with `ConnectivityManager.requestNetwork` | Keeps cellular up while on Wi-Fi; each UDP socket is bound to one `Network` |
+| RTMP messages always start with a full chunk header | Absolute timestamps cannot drift. It costs 4 bytes per message compared with Moblin's time deltas |
+| Jazzer for fuzzing | Guided by coverage and runs as a JUnit test, so saved crashes become regression tests |
 
 ## Wire compatibility
 
