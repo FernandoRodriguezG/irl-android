@@ -1,0 +1,62 @@
+package io.github.fernandorodriguezg.patadeperro.streaming
+
+import android.Manifest
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import io.github.fernandorodriguezg.patadeperro.media.Camera
+import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
+import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
+import io.github.fernandorodriguezg.patadeperro.media.VideoSize
+import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assume.assumeNotNull
+import org.junit.Rule
+import org.junit.Test
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Streams the camera and microphone to a real server. Run it with `scripts/test-device-stream.sh`, which
+ * starts the server and then checks what the server recorded.
+ */
+class BroadcastTest {
+    @get:Rule
+    val permission: GrantPermissionRule =
+        GrantPermissionRule.grant(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+
+    @Test
+    fun streamsCameraAndMicrophone() {
+        val url = InstrumentationRegistry.getArguments().getString("rtmpUrl")
+        assumeNotNull(url)
+        val camera = Camera(InstrumentationRegistry.getInstrumentation().targetContext)
+        val info = checkNotNull(camera.find(CameraFacing.BACK))
+        var isLive = false
+        VideoRenderer().use { renderer ->
+            renderer.setInputSize(info.size)
+            runBlocking {
+                val capture = launch { camera.capture(info, renderer.input, flowOf(1f)) }
+                delay(2.seconds)
+                val stop = Job()
+                withTimeout(60.seconds) {
+                    // Small, because the emulator has no hardware encoder.
+                    val settings = StreamSettings(size = VideoSize(640, 360), videoBitrate = 800_000)
+                    broadcast(RtmpUrl.parse(checkNotNull(url)), settings, renderer, stop) {
+                        isLive = true
+                        launch {
+                            delay(10.seconds)
+                            stop.complete()
+                        }
+                    }
+                }
+                capture.cancelAndJoin()
+            }
+        }
+        assertTrue(isLive)
+    }
+}
