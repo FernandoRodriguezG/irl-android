@@ -120,6 +120,15 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           disable-animations: true
           script: ./gradlew :media:connectedDebugAndroidTest :app:connectedDebugAndroidTest --continue
+      - name: Check that every test class ran
+        run: |
+          # Gradle also succeeds when it finds no tests.
+          results=$(find app media -path '*/androidTest-results/*' -name 'TEST-*.xml' -exec cat {} +)
+          grep -oE '<test(suite|case) [^>]*' <<< "$results"
+          for test in VideoRendererTest CameraTest CameraScreenTest; do
+            grep -qE "<testcase [^>]*classname=\"[^\"]*\.$test\"" <<< "$results"
+          done
+          ! grep -q '<skipped' <<< "$results"
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
