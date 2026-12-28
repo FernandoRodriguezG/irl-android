@@ -30,4 +30,5 @@ rootProject.name = "pata-de-perro"
 
 include(":app")
 include(":core:protocol")
+include(":media")
 include(":protocol:rtmp")
