@@ -1,7 +1,6 @@
 # Status
 
-Phase 0 is in review. Its open points are the app name, the phone check and merging pull request 1.
-Do not start phase 1 before the owner approves the merge.
+Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 
 ## Done
 
@@ -14,7 +13,7 @@ Do not start phase 1 before the owner approves the merge.
 | What | Compiled | Tested in CI | Tested on a phone |
 |---|---|---|---|
 | `:core:protocol` | Yes | See the checks of the pull request | Not applicable |
-| `:app` | Yes | No tests yet, only build and lint | No |
+| `:app` | Yes | No tests yet, only build and lint | Opens and shows the placeholder (owner, 2026-12-28, before the rename) |
 
 ## Owner decisions
 
@@ -22,12 +21,12 @@ Decided on 2026-12-28:
 
 - Continue as an independent project, although NexusIRL is already an Android port of Moblin.
 - `minSdk` 29 (Android 10).
+- Name: Pata de Perro, applicationId `io.github.fernandorodriguezg.patadeperro`. The repository keeps
+  the name `irl-android`. Check Google Play and the IMPI trademark register before publishing.
 - The architecture in `ARCHITECTURE.md`, including Camera2 instead of CameraX.
 
 Open:
 
-- App name and applicationId. The owner wants a colloquial Mexican name. `irl-android` and
-  `io.github.fernandorodriguezg.irlandroid` are placeholders.
 - Whether to ask Moblin's author about Moblin Cloud and about compatibility.
 
 ## Next
@@ -36,4 +35,4 @@ Phase 1, first item: RTMP chunk, AMF0 and FLV in pure Kotlin.
 
 ## Phone checklist
 
-1. Install `app-debug.apk` from the CI artifacts. It should open and show the placeholder text.
+1. Uninstall the old `irl-android` app, install the new `app-debug.apk` and check its name and icon.

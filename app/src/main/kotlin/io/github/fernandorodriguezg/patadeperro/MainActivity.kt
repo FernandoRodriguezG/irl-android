@@ -1,4 +1,4 @@
-package io.github.fernandorodriguezg.irlandroid
+package io.github.fernandorodriguezg.patadeperro
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -1,9 +1,9 @@
-# irl-android
+# Pata de Perro
 
-Android port of [Moblin](https://github.com/eerimoq/moblin), the IRL live streaming app for iOS.
+An Android port of [Moblin](https://github.com/eerimoq/moblin), the IRL live streaming app for iOS.
 
 > **Unofficial project.** It is not affiliated with or endorsed by Moblin or its author.
-> `irl-android` is a working title; the final app name and icon are still to be chosen.
+> In Mexico, a *pata de perro* is someone who is always out and about.
 
 ## Status
 

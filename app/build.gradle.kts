@@ -4,8 +4,7 @@ plugins {
 }
 
 android {
-    // Placeholder identity: the final name and applicationId are still to be chosen.
-    namespace = "io.github.fernandorodriguezg.irlandroid"
+    namespace = "io.github.fernandorodriguezg.patadeperro"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -13,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.fernandorodriguezg.irlandroid"
+        applicationId = "io.github.fernandorodriguezg.patadeperro"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

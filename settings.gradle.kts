@@ -26,7 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "irl-android"
+rootProject.name = "pata-de-perro"
 
 include(":app")
 include(":core:protocol")

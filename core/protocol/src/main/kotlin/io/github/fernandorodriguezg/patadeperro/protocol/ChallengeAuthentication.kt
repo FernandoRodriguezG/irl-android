@@ -1,4 +1,4 @@
-package io.github.fernandorodriguezg.irlandroid.protocol
+package io.github.fernandorodriguezg.patadeperro.protocol
 
 import java.security.MessageDigest
 import java.util.Base64

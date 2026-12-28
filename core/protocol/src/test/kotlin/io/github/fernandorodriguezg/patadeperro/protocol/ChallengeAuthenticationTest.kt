@@ -1,4 +1,4 @@
-package io.github.fernandorodriguezg.irlandroid.protocol
+package io.github.fernandorodriguezg.patadeperro.protocol
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
