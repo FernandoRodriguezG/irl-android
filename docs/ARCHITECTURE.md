@@ -1,7 +1,7 @@
 # Architecture
 
-Status: approved by the owner on 2026-12-28. `:app` (placeholder), `:core:protocol` and `:protocol:rtmp`
-exist so far.
+Status: approved by the owner on 2026-12-28. `:app`, `:media` (camera and
+preview), `:core:protocol` and `:protocol:rtmp` exist so far.
 
 ## What the Moblin code shows
 
@@ -46,6 +46,8 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | Bonding with `ConnectivityManager.requestNetwork` | Keeps cellular up while on Wi-Fi; each UDP socket is bound to one `Network` |
 | RTMP messages always start with a full chunk header | Absolute timestamps cannot drift. It costs 4 bytes per message compared with Moblin's time deltas |
 | `RtmpSession` does no networking: bytes in, bytes out | The whole conversation can be unit tested and fuzzed without sockets. `RtmpClient` adds the socket, TLS and timeouts |
+| `Camera.capture` runs until its coroutine is cancelled | Same shape as `RtmpClient.publish`. The camera is always closed before the next one uses the surface |
+| Emulator tests in CI | They prove that Camera2 and OpenGL work together. They say nothing about real sensors, lenses or speed |
 | Jazzer for fuzzing | Guided by coverage and runs as a JUnit test, so saved crashes become regression tests |
 
 ## Wire compatibility

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pata de Perro</string>
-    <string name="placeholder">No streaming features yet. Unofficial Android port of Moblin.</string>
+    <string name="permission_reason">Pata de Perro needs the camera to show and stream video.\n\nUnofficial Android port of Moblin.</string>
+    <string name="permission_allow">Allow camera</string>
+    <string name="permission_settings">Open settings</string>
+    <string name="camera_retry">Try again</string>
+    <string name="camera_switch">Switch camera</string>
+    <string name="zoom_level">%1$.1fx</string>
 </resources>
