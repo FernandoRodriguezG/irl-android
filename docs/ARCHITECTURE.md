@@ -45,6 +45,7 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | `minSdk` 29 (Android 10) | TLS 1.3 by default and thermal status APIs. |
 | Bonding with `ConnectivityManager.requestNetwork` | Keeps cellular up while on Wi-Fi; each UDP socket is bound to one `Network` |
 | RTMP messages always start with a full chunk header | Absolute timestamps cannot drift. It costs 4 bytes per message compared with Moblin's time deltas |
+| `RtmpSession` does no networking: bytes in, bytes out | The whole conversation can be unit tested and fuzzed without sockets. `RtmpClient` adds the socket, TLS and timeouts |
 | Jazzer for fuzzing | Guided by coverage and runs as a JUnit test, so saved crashes become regression tests |
 
 ## Wire compatibility
