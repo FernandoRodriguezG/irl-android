@@ -1,0 +1,166 @@
+package io.github.fernandorodriguezg.patadeperro.streaming
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.annotation.RequiresPermission
+import io.github.fernandorodriguezg.patadeperro.media.Camera
+import io.github.fernandorodriguezg.patadeperro.media.CameraException
+import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
+import io.github.fernandorodriguezg.patadeperro.media.EncoderException
+import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
+import io.github.fernandorodriguezg.patadeperro.media.deviceRotation
+import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Camera and stream, independent of any screen, so that Android can destroy the activity while live. There
+ * is one for the whole app. Use it from the main thread.
+ *
+ * The camera runs while the app is visible or live. For the second, Android also requires a foreground
+ * service, which the app has to start together with the stream.
+ */
+class StreamEngine(private val context: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val cameras = Camera(context)
+    val renderer = VideoRenderer()
+
+    private val mutableCamera = MutableStateFlow(CameraState())
+    val camera: StateFlow<CameraState> = mutableCamera.asStateFlow()
+    private var zoomRange = 1f..1f
+    private val isVisible = MutableStateFlow(false)
+    private val attempt = MutableStateFlow(0)
+
+    private val mutableLive = MutableStateFlow(LiveState())
+    val live: StateFlow<LiveState> = mutableLive.asStateFlow()
+    private var stream: Job? = null
+    private var stop = Job()
+
+    init {
+        scope.launch {
+            val isNeeded = combine(isVisible, live) { visible, live -> visible || live.status != LiveStatus.OFF }
+            // Like switchMap: a new value cancels the previous camera, and waits until it is closed.
+            combine(isNeeded, attempt, ::Pair).distinctUntilChanged().collectLatest { (needed, _) ->
+                if (needed) {
+                    runCamera()
+                }
+            }
+        }
+    }
+
+    /** Tell whether the user sees the app. The camera permission must be granted before. */
+    @RequiresPermission(Manifest.permission.CAMERA)
+    fun setVisible(visible: Boolean) {
+        isVisible.value = visible
+    }
+
+    fun retryCamera() = attempt.update { it + 1 }
+
+    fun switchCamera() = mutableCamera.update { it.copy(facing = it.facing.other(), zoom = 1f) }
+
+    /** [change] is relative: 2 doubles the zoom. */
+    fun changeZoom(change: Float) = mutableCamera.update { it.copy(zoom = (it.zoom * change).coerceIn(zoomRange)) }
+
+    /** [address] is a full RTMP address with the stream key. Returns whether it starts, with the result in [live]. */
+    @RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
+    fun startStream(address: String, settings: StreamSettings): Boolean {
+        val url = if (live.value.status == LiveStatus.OFF) parse(address) else null
+        if (url != null) {
+            launchStream(url, settings)
+        }
+        return url != null
+    }
+
+    private fun parse(address: String): RtmpUrl? =
+        try {
+            RtmpUrl.parse(address)
+        } catch (exception: IllegalArgumentException) {
+            mutableLive.value = LiveState(problem = exception.message)
+            null
+        }
+
+    @RequiresPermission(Manifest.permission.RECORD_AUDIO)
+    private fun launchStream(url: RtmpUrl, settings: StreamSettings) {
+        mutableLive.value = LiveState(LiveStatus.CONNECTING)
+        stop = Job()
+        stream = scope.launch {
+            var problem: String? = null
+            try {
+                broadcast(url, settings, renderer, stop) {
+                    mutableLive.value = LiveState(LiveStatus.LIVE, liveSince = System.currentTimeMillis())
+                }
+            } catch (exception: IOException) {
+                problem = exception.message ?: "The connection failed"
+            } catch (exception: EncoderException) {
+                problem = exception.message
+            } finally {
+                mutableLive.value = LiveState(problem = problem)
+            }
+        }
+    }
+
+    fun stopStream() {
+        when (live.value.status) {
+            LiveStatus.CONNECTING -> stream?.cancel()
+            LiveStatus.LIVE -> {
+                mutableLive.update { it.copy(status = LiveStatus.STOPPING) }
+                stop.complete()
+            }
+            LiveStatus.OFF, LiveStatus.STOPPING -> Unit
+        }
+    }
+
+    /**
+     * Runs the selected camera until cancelled or until it fails. While live it tries again, because nobody
+     * may be looking at the phone. For example, another app can take the camera for a moment.
+     */
+    private suspend fun runCamera() {
+        while (true) {
+            mutableCamera.update { it.copy(problem = null) }
+            try {
+                coroutineScope {
+                    launch { deviceRotation(context).collect(renderer::setDeviceRotation) }
+                    camera.map { it.facing }.distinctUntilChanged().collectLatest { capture(it) }
+                }
+            } catch (exception: CameraException) {
+                mutableCamera.update { it.copy(problem = exception.message) }
+            }
+            if (live.value.status == LiveStatus.OFF) {
+                return
+            }
+            delay(RETRY_DELAY)
+        }
+    }
+
+    @SuppressLint("MissingPermission") // Checked by the functions that make the camera needed.
+    private suspend fun capture(facing: CameraFacing) {
+        val info = cameras.find(facing)
+            ?: cameras.find(facing.other())
+            ?: throw CameraException("This device has no camera")
+        zoomRange = info.zoomRange
+        renderer.setInputSize(info.size)
+        cameras.capture(info, renderer.input, camera.map { it.zoom }.distinctUntilChanged())
+    }
+
+    private companion object {
+        val RETRY_DELAY = 2.seconds
+    }
+}
+
+private fun CameraFacing.other() = if (this == CameraFacing.BACK) CameraFacing.FRONT else CameraFacing.BACK

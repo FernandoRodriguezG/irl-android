@@ -17,4 +17,6 @@
     <string name="live_connecting">Connecting…</string>
     <string name="live_stopping">Stopping…</string>
     <string name="live_on">LIVE</string>
+    <string name="live_channel">Live stream</string>
+    <string name="live_notification">Your camera and microphone are in use. Tap to open the app.</string>
 </resources>

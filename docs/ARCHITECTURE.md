@@ -39,7 +39,7 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 |---|---|
 | Camera2, not CameraX | We need manual controls, physical lenses and concurrent cameras. CameraX hides part of that behind use cases |
 | OpenGL ES, not Vulkan | Camera and encoder surfaces plug into it directly, and shaders are simple to port from Metal |
-| Foreground service owns the session | The stream must survive when the activity is recreated. Android requires it to start while the app is visible |
+| `StreamEngine` owns camera and stream, one per process. The foreground service only keeps the process allowed to use them | The stream must survive when the activity is destroyed, and the preview must not depend on a service. Android requires the service to start while the app is visible |
 | `StateFlow` with one-way data flow | Close to React state: the UI renders state and sends events |
 | Manual dependency injection at first | Fewer concepts while learning Kotlin. Hilt can be added when the wiring hurts |
 | `minSdk` 29 (Android 10) | TLS 1.3 by default and thermal status APIs. |
