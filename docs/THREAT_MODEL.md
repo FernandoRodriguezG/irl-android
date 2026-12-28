@@ -1,0 +1,41 @@
+# Threat model
+
+First version, phase 0. Mitigations are requirements for later phases unless marked as done.
+
+## Assets
+
+1. Stream keys, OAuth tokens and passwords (OBS, remote control, Moblink, camera Wi-Fi).
+2. Live camera, microphone and location. A leak can put a streamer in physical danger.
+3. Control of the stream: start, stop, scene changes, chat messages.
+4. Integrity of the app, its repository and its builds.
+
+## Who might attack
+
+- Chat users, who can send any text, link or emote.
+- People on the same network: venue Wi-Fi, a hotspot, Moblink peers.
+- Whoever sends the streamer a `moblin://` link, a QR code or a settings file.
+- Other apps on the phone, and someone holding the unlocked phone.
+- The supply chain: dependencies, GitHub Actions, malicious pull requests.
+
+## Threats
+
+| # | Threat | Observed in Moblin | Our mitigation | Phase |
+|---|---|---|---|---|
+| T1 | A `moblin://` link redirects the stream or points remote control at an attacker | Asks for confirmation; refuses while live or recording | Same, plus list hosts and highlight remote control and password changes. Never apply silently | 1 |
+| T2 | Secrets read from storage, backup or export | Settings classes hold many secrets as plain fields, such as `twitchAccessToken`, `obsWebSocketPassword` | Keystore-encrypted store, backups and device transfer disabled (done), export without secrets by default | 1 |
+| T3 | Secrets in logs or crash reports | Not audited | A `Secret` type whose `toString` is redacted; tests on log output; stream URLs always redacted | 1 |
+| T4 | Malformed packets or messages crash the app or exhaust memory | Hand-written parsers for RTMP, SRT, MPEG-TS, RTSP | Length limits, no recursion without a depth cap, fuzzing of every parser in CI | 1+ |
+| T5 | RTMP without TLS exposes the stream key | Allows `rtmp://` | Allow it for compatibility, with a visible warning; prefer `rtmps://` | 1 |
+| T6 | Offline guessing of the remote control password from a captured handshake | Unsalted `SHA256(password)` is the AES-GCM key, and the handshake is a fast hash | The protocol is fixed by compatibility: generate long random passwords and recommend `wss://` | 5 |
+| T7 | Weak Moblink password | The default password is `1234` | Generate a random one; warn when a short one is entered | 5 |
+| T8 | Open local servers (RTMP, SRT, remote control) reached by strangers | Listens on the local network | Off by default, authenticated, visible indicator while listening | 5-6 |
+| T9 | Chat content attacks: hostile links, huge images, text-to-speech abuse | Confirms links before opening | Same, plus size limits and rate limits | 3 |
+| T10 | Browser widget reads files or calls app code | Not audited | `WebView` without file access or JavaScript bridge; separate profile | 4 |
+| T11 | Location shown or sent by mistake | Offers location widgets and RealtimeIRL | Off by default, precise location opt-in, privacy zones | 4, 7 |
+| T12 | Camera or microphone active without the user noticing | Not applicable | Permanent notification with a stop action | 1 |
+| T13 | Compromised dependency or action | Not applicable | Actions pinned by SHA, read-only token, Dependabot, CodeQL, secret scanning, Gradle checksum (configured) | 0 |
+| T14 | Fake builds of the app | Not applicable | Signing key outside the repository, published checksums and build provenance | Before the first release |
+
+## Out of scope
+
+Rooted or compromised phones, security of the streaming platforms, and denial of service by radio jamming.

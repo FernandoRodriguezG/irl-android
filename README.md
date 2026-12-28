@@ -1,14 +1,23 @@
-# irl-android
+# Pata de Perro
 
-Android port of [Moblin](https://github.com/eerimoq/moblin), the IRL live streaming app for iOS.
+An Android port of [Moblin](https://github.com/eerimoq/moblin), the IRL live streaming app for iOS.
 
 > **Unofficial project.** It is not affiliated with or endorsed by Moblin or its author.
-> `irl-android` is a working title; the final app name and icon are still to be chosen.
+> In Mexico, a *pata de perro* is someone who is always out and about.
 
 ## Status
 
-Planning. There is no app code yet. See [docs/STATUS.md](docs/STATUS.md) for the current state
+Phase 0: a placeholder app that builds, with no streaming features yet. See [docs/STATUS.md](docs/STATUS.md) for the current state
 and [docs/BRIEF.md](docs/BRIEF.md) for the full project brief (in Spanish).
+
+## Build
+
+Needs JDK 21 and the Android SDK. On Linux, `scripts/setup-android-sdk.sh` installs the SDK in
+`/opt/android-sdk`, or in `ANDROID_HOME` if it is set. It accepts the Android SDK licenses.
+
+```sh
+./gradlew detekt test :app:lintDebug :app:assembleDebug
+```
 
 ## Credits
 
