@@ -33,7 +33,7 @@ python3 - "$work/streams.json" << 'PY'
 import json, sys
 
 video, audio = sorted(json.load(open(sys.argv[1]))["streams"], key=lambda s: s["codec_name"], reverse=True)
-assert video["codec_name"] == "h264" and {video["width"], video["height"]} == {640, 360}, video
+assert video["codec_name"] == "h264" and (video["width"], video["height"]) == (640, 360), video
 assert (audio["codec_name"], audio["sample_rate"], audio["channels"]) == ("aac", "48000", 1), audio
 # The test streams for 10 seconds. The emulator is slow, so this asks for less than the full frame rate.
 assert int(video["nb_read_frames"]) > 50, "Too few frames"

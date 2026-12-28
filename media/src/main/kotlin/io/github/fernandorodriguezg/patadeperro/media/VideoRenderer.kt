@@ -57,10 +57,6 @@ class VideoRenderer : AutoCloseable {
         }
     }
 
-    /** Whether the picture for the encoder is taller than wide, as the user holds the device now. */
-    val isPortrait: Boolean
-        get() = runAndWait { uprightSize(pictureSize(), encoderRotation()).let { it.height > it.width } }
-
     /** The size of the frames, as the camera delivers them. */
     fun setInputSize(size: VideoSize) = update {
         inputSize = size

@@ -19,8 +19,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Streams what [renderer] draws, with the microphone, until [stop] completes. The shape of the video, upright
- * or sideways, is decided at the start because servers do not expect it to change.
+ * Streams what [renderer] draws, with the microphone, until [stop] completes. The shape of the video cannot
+ * change while live, because servers do not expect it. If the device is held differently, black bars fill the rest.
  *
  * [onLive] is called when the server accepts the stream. Throws `IOException` for network problems and
  * `EncoderException` for problems of the device.
@@ -33,7 +33,7 @@ suspend fun broadcast(
     stop: Job,
     onLive: () -> Unit = {},
 ) = coroutineScope {
-    val size = if (renderer.isPortrait) settings.size.rotated() else settings.size
+    val size = if (settings.isPortrait) settings.size.rotated() else settings.size
     val mimeType = when (settings.codec) {
         VideoCodec.H264 -> MediaFormat.MIMETYPE_VIDEO_AVC
         VideoCodec.H265 -> MediaFormat.MIMETYPE_VIDEO_HEVC

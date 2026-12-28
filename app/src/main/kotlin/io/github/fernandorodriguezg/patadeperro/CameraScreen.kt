@@ -106,8 +106,7 @@ private fun LiveButton(viewModel: CameraViewModel) {
     }
     if (isAsking) {
         LiveDialog(
-            server = viewModel.server,
-            key = viewModel.streamKey,
+            form = viewModel.form,
             onStart = {
                 isAsking = false
                 viewModel.startStream()

@@ -3,7 +3,6 @@ package io.github.fernandorodriguezg.patadeperro
 import android.Manifest
 import android.app.Application
 import androidx.annotation.RequiresPermission
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.fernandorodriguezg.patadeperro.media.Camera
@@ -49,9 +48,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
     val state: StateFlow<CameraState> = mutableState.asStateFlow()
     private var zoomRange = 1f..1f
 
-    /** Where to stream. Kept only in memory until there is encrypted storage. */
-    val server = TextFieldState()
-    val streamKey = TextFieldState()
+    val form = LiveForm()
     private val mutableLive = MutableStateFlow(LiveState())
     val live: StateFlow<LiveState> = mutableLive.asStateFlow()
     private var stream: Job? = null
@@ -91,8 +88,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         stream = viewModelScope.launch {
             var problem: String? = null
             try {
-                val url = RtmpUrl.parse("${server.text.trim().trimEnd('/')}/${streamKey.text.trim()}")
-                broadcast(url, StreamSettings(), renderer, stop) { mutableLive.value = LiveState(LiveStatus.LIVE) }
+                val url = RtmpUrl.parse(form.address())
+                broadcast(url, StreamSettings(isPortrait = form.isPortrait), renderer, stop) {
+                    mutableLive.value = LiveState(LiveStatus.LIVE)
+                }
             } catch (exception: IllegalArgumentException) {
                 problem = exception.message
             } catch (exception: IOException) {
