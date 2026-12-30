@@ -6,6 +6,8 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 
 - Moblin analyzed at `31ec941`: `PARITY.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `THREAT_MODEL.md`.
 - `scripts/setup-android-sdk.sh` installs the SDK in about 20 seconds in a cloud session.
+- `:protocol:mpegts`: packs H.264 or H.265 and AAC for SRT. The app does not use it yet.
+  `scripts/test-mpegts-interop.sh` decodes its output with FFmpeg and compares every frame.
 - `:protocol:rtmp`: publishes H.264 or H.265 with AAC over RTMP and RTMPS. Unit tests, 3 fuzz targets, and
   `scripts/test-rtmp-interop.sh`, which publishes to MediaMTX and compares every recorded frame.
 - `:media`: Camera2 to OpenGL to screen and to the video encoder, and microphone to AAC. Unit tests, and
@@ -66,7 +68,7 @@ Open:
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
 
-Phase 2: SRT. Check the BELABOX licenses before adaptive bitrate and SRTLA.
+Phase 2: the SRT sender, tested against MediaMTX, then SRT in the app. Check the BELABOX licenses before adaptive bitrate and SRTLA.
 
 ## Phone checklist
 

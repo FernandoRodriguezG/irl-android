@@ -32,7 +32,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 
 | Feature | Swift source | Android equivalent | Prio | Diff | Status |
 |---|---|---|---|---|---|
-| MPEG-TS muxing | `HK/Mpeg/MpegTsWriter.swift` and siblings | Pure Kotlin module | P0 | M | Not started |
+| MPEG-TS muxing | `HK/Mpeg/MpegTsWriter.swift` and siblings | `:protocol:mpegts`, H.264, H.265 and AAC. Not used by the app yet. Missing: Opus, timecodes | P0 | M | In progress |
 | SRT publish | `HK/Srt/SrtSender.swift` ("Moblin"), `SrtStreamOfficial.swift` (libsrt) | Port the Swift sender to Kotlin; libsrt through the NDK as fallback | P0 | XL | Not started |
 | SRTLA bonding | `Media/Srtla/Client/`, `Media/Srtla/Common/` | Pure Kotlin logic; sockets bound with `Network.bindSocket` | P0 | L | Not started |
 | Connection priorities | `SettingsStreamSrtConnectionPriorities` | Same logic | P1 | S | Not started |

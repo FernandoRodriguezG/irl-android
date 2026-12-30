@@ -91,6 +91,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Publish to a real RTMP server
         run: scripts/test-rtmp-interop.sh
+      - name: Pack video as MPEG-TS and decode it with FFmpeg
+        run: scripts/test-mpegts-interop.sh
 
   device:
     runs-on: ubuntu-latest
