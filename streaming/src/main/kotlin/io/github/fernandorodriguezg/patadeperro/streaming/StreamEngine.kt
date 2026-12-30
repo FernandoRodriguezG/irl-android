@@ -46,6 +46,7 @@ class StreamEngine(private val context: Context) {
     private var zoomRange = 1f..1f
     private val isVisible = MutableStateFlow(false)
     private val attempt = MutableStateFlow(0)
+    private val fps = MutableStateFlow(StreamSettings().fps)
 
     private val mutableLive = MutableStateFlow(LiveState())
     val live: StateFlow<LiveState> = mutableLive.asStateFlow()
@@ -69,6 +70,9 @@ class StreamEngine(private val context: Context) {
     fun setVisible(visible: Boolean) {
         isVisible.value = visible
     }
+
+    /** Whether any camera reaches this frame rate. */
+    fun isFpsSupported(fps: Int): Boolean = cameras.isSupported(fps)
 
     fun retryCamera() = attempt.update { it + 1 }
 
@@ -97,6 +101,7 @@ class StreamEngine(private val context: Context) {
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     private fun launchStream(url: RtmpUrl, settings: StreamSettings) {
+        fps.value = settings.fps
         mutableLive.value = LiveState(LiveStatus.CONNECTING)
         stop = Job()
         stream = scope.launch {
@@ -136,7 +141,8 @@ class StreamEngine(private val context: Context) {
             try {
                 coroutineScope {
                     launch { deviceRotation(context).collect(renderer::setDeviceRotation) }
-                    camera.map { it.facing }.distinctUntilChanged().collectLatest { capture(it) }
+                    combine(camera.map { it.facing }, fps, ::Pair).distinctUntilChanged()
+                        .collectLatest { (facing, fps) -> capture(facing, fps) }
                 }
             } catch (exception: CameraException) {
                 mutableCamera.update { it.copy(problem = exception.message) }
@@ -149,9 +155,9 @@ class StreamEngine(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission") // Checked by the functions that make the camera needed.
-    private suspend fun capture(facing: CameraFacing) {
-        val info = cameras.find(facing)
-            ?: cameras.find(facing.other())
+    private suspend fun capture(facing: CameraFacing, fps: Int) {
+        val info = cameras.find(facing, fps)
+            ?: cameras.find(facing.other(), fps)
             ?: throw CameraException("This device has no camera")
         zoomRange = info.zoomRange
         renderer.setInputSize(info.size)

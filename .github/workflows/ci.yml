@@ -57,6 +57,8 @@ jobs:
             test: RtmpChunkTest.fuzzRead
           - module: protocol:rtmp
             test: RtmpSessionTest.fuzzReceive
+          - module: core:protocol
+            test: MoblinLinkTest.fuzzParse
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,7 +131,7 @@ jobs:
           # Gradle also succeeds when it finds no tests.
           results=$(find app data media streaming -path '*/androidTest-results/*' -name 'TEST-*.xml' -exec cat {} +)
           grep -oE '<test(suite|case) [^>]*' <<< "$results"
-          for test in VideoRendererTest CameraTest CameraScreenTest BroadcastTest StreamServiceTest SettingsStoreTest; do
+          for test in VideoRendererTest CameraTest CameraScreenTest BroadcastTest StreamServiceTest SettingsStoreTest SettingsScreenTest LinkDialogTest; do
             grep -qE "<testcase [^>]*classname=\"[^\"]*\.$test\"" <<< "$results"
           done
           ! grep -q '<skipped' <<< "$results"
