@@ -24,8 +24,8 @@ internal class SrtSession(
     private enum class State { INDUCTION, CONCLUSION, CONNECTED, CLOSED }
 
     // Unpredictable, so that others cannot send packets in the name of the server.
-    private val socketId = random.nextInt(1, Int.MAX_VALUE)
-    private var sequence = random.nextInt(0, MAX_SEQUENCE)
+    private val socketId = 1 + random.nextInt(MAX_SEQUENCE)
+    private var sequence = random.nextInt(MAX_SEQUENCE)
     private var message = 0
     private var state = State.INDUCTION
     private var cookie = 0
