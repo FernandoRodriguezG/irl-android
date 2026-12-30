@@ -45,6 +45,7 @@ class PataDePerroApplication : Application() {
                 val settings = store.settings.first()
                 form.fill(settings.stream)
                 quality = settings.quality
+                applyStabilization()
             } catch (exception: IOException) {
                 Log.e(TAG, "Could not read the settings", exception)
             }
@@ -86,8 +87,11 @@ class PataDePerroApplication : Application() {
 
     fun changeQuality(quality: VideoQuality) {
         this.quality = quality
+        applyStabilization()
         save { it.copy(quality = quality) }
     }
+
+    private fun applyStabilization() = engine.adjustCamera { it.copy(isStabilized = quality.isStabilized) }
 
     /** What the user chose, for the next stream. */
     fun streamSettings() = StreamSettings(

@@ -78,14 +78,16 @@ class StreamEngine(private val context: Context) {
 
     fun retryCamera() = attempt.update { it + 1 }
 
-    fun switchCamera() = mutableCamera.update { it.copy(facing = it.facing.other(), zoom = 1f, isTorchOn = false) }
+    /** Zoom, torch and focus start over, because they belong to one camera. */
+    fun switchCamera() = mutableCamera.update {
+        it.copy(facing = it.facing.other(), controls = CameraControls(isStabilized = it.controls.isStabilized))
+    }
 
-    /** [change] is relative: 2 doubles the zoom. */
-    fun changeZoom(change: Float) = setZoom(camera.value.zoom * change)
-
-    fun setZoom(zoom: Float) = mutableCamera.update { it.copy(zoom = zoom.coerceIn(it.zoomRange)) }
-
-    fun toggleTorch() = mutableCamera.update { it.copy(isTorchOn = !it.isTorchOn) }
+    /** Changes the running camera, also while live. */
+    fun adjustCamera(change: (CameraControls) -> CameraControls) = mutableCamera.update {
+        val controls = change(it.controls)
+        it.copy(controls = controls.copy(zoom = controls.zoom.coerceIn(it.zoomRange)))
+    }
 
     /** Works before and during a stream. */
     fun toggleMute() = mutableIsMuted.update { !it }
@@ -168,9 +170,11 @@ class StreamEngine(private val context: Context) {
         val info = cameras.find(facing, fps)
             ?: cameras.find(facing.other(), fps)
             ?: throw CameraException("This device has no camera")
-        mutableCamera.update { it.copy(zoomRange = info.zoomRange, hasTorch = info.hasTorch) }
+        mutableCamera.update {
+            it.copy(zoomRange = info.zoomRange, hasTorch = info.hasTorch, hasManualFocus = info.hasManualFocus)
+        }
         renderer.setInputSize(info.size)
-        val controls = camera.map { CameraControls(it.zoom, it.isTorchOn) }.distinctUntilChanged()
+        val controls = camera.map { it.controls }.distinctUntilChanged()
         cameras.capture(info, renderer.input, controls)
     }
 

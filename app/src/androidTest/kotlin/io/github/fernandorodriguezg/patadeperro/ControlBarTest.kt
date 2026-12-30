@@ -37,7 +37,7 @@ class ControlBarTest {
         screen.waitUntil(timeoutMillis = 20_000) { engine.camera.value.zoomRange.endInclusive >= 2f }
         screen.onNodeWithText("2x").performClick()
         screen.onNodeWithText("2x").assertIsSelected()
-        assertEquals(2f, engine.camera.value.zoom)
+        assertEquals(2f, engine.camera.value.controls.zoom)
         Thread.sleep(1000)
         assertEquals(null, engine.camera.value.problem)
         screen.onNodeWithText("1x").performClick()

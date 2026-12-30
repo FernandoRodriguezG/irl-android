@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class LinkImportTest {
-    private val current = VideoQuality(height = 540, fps = 30, bitrate = 2_000_000)
+    private val current = VideoQuality(height = 540, fps = 30, bitrate = 2_000_000, isStabilized = true)
 
     @Test
     fun `takes what the app supports and lists the rest`() {
@@ -21,7 +21,7 @@ class LinkImportTest {
         assertEquals("live.example.com:443", link.host)
         assertEquals("rtmps://live.example.com/app", link.url.connectUrl)
         assertEquals("k?x=1/2", link.url.streamKey)
-        assertEquals(VideoQuality(1080, 30, 4_500_000), link.quality)
+        assertEquals(VideoQuality(1080, 30, 4_500_000, isStabilized = true), link.quality)
         val ignored = setOf(IgnoredSetting.OTHER_STREAMS, IgnoredSetting.FPS, IgnoredSetting.REMOTE_CONTROL)
         assertEquals(ignored, link.ignored)
     }

@@ -8,7 +8,12 @@ data class Settings(val stream: StreamTarget = StreamTarget(), val quality: Vide
 
 /** Quality of the streamed video. [height] is that of horizontal video, and [bitrate] is in bits per second. */
 @Serializable
-data class VideoQuality(val height: Int = 720, val fps: Int = 30, val bitrate: Int = 3_000_000) {
+data class VideoQuality(
+    val height: Int = 720,
+    val fps: Int = 30,
+    val bitrate: Int = 3_000_000,
+    val isStabilized: Boolean = false,
+) {
     /** What the user can choose. */
     companion object {
         val HEIGHTS = listOf(1080, 720, 540, 360)
