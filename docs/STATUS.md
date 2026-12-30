@@ -17,6 +17,8 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
   stream is H.264 up to 1080p, 60 fps and 9 Mbit/s, horizontal or vertical. The default is 720p, 30 fps and
   3 Mbit/s. A foreground service
   keeps it running when the user leaves the app or the screen is off.
+- Reconnection: after a lost connection the stream tries again every 5 seconds until the user stops it. A first
+  connection that fails shows the error instead.
 - `:data`: remembers server, stream key, orientation and video quality in a file encrypted with a key from Android Keystore.
   A damaged file or a lost key means starting over with empty settings.
 - `:core:protocol`: Moblin challenge authentication, and `moblin://` links with unit tests and a fuzz target.
@@ -35,6 +37,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | Streaming with the app hidden and the screen off | Yes | See the checks of the pull request, 7 seconds each on emulators | Works on the Pixel Fold (owner, 2026-12-30) |
 | Encrypted settings | Yes | See the checks of the pull request, with the Keystore of the emulators, without the "Go live" screen | Not yet |
 | Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | Not yet |
+| Reconnection | Yes | See the checks of the pull request: the connection is cut on emulators, and both recordings are checked | Not yet |
 | `moblin://` links | Yes | See the checks of the pull request, opened through Android on emulators | Not yet |
 | Zoom buttons and mute | Yes | See the checks of the pull request: the buttons, and that a muted recording is silent | Not yet |
 | Torch, manual focus, stabilization | Yes | Only that the camera accepts them | Not yet |
@@ -63,7 +66,7 @@ Open:
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
 
-Phase 2: reconnection, then SRT. Check the BELABOX licenses before adaptive bitrate and SRTLA.
+Phase 2: SRT. Check the BELABOX licenses before adaptive bitrate and SRTLA.
 
 ## Phone checklist
 
@@ -81,4 +84,6 @@ Test phone: Pixel Fold (first generation), Android 17.
 9. While live, mute, talk, unmute and talk again. The recording must have only the second part.
 10. Turn on "Manual focus" and move the slider. Near and far things must become sharp in turn.
 11. Turn on "Stabilization" in Settings and walk while streaming, also at 60 fps. Sound and picture must match.
-12. Stream for 30 minutes. Clap near the end: sound and picture must still match. Note whether the phone gets hot.
+12. While live, turn on airplane mode for 20 seconds. The stream must come back by itself. Also change from
+    Wi-Fi to mobile data.
+13. Stream for one hour over `rtmps://` in the background. Clap near the end: sound and picture must still match. Note whether the phone gets hot.

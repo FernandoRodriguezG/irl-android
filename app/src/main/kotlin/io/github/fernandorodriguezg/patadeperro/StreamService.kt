@@ -78,6 +78,7 @@ class StreamService : Service() {
         val text = when (state.status) {
             LiveStatus.LIVE -> R.string.live_on
             LiveStatus.CONNECTING -> R.string.live_connecting
+            LiveStatus.RECONNECTING -> R.string.live_reconnecting
             LiveStatus.STOPPING, LiveStatus.OFF -> R.string.live_stopping
         }
         val open = PendingIntent.getActivity(

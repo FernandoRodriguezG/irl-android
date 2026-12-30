@@ -13,10 +13,9 @@ start_server
   || { cat "$work/server.log"; exit 1; }
 stop_server
 
-# Arguments: name of the recording, shortest and longest duration in seconds.
+# Arguments: file of the recording, shortest and longest duration in seconds.
 check_recording() {
-  local file errors
-  file=$(ls "$work/recordings/$1"-*.mp4)
+  local file=$1 errors
   # Counting frames decodes them all, so this also reports damaged ones. "ffmpeg -f null" would not do: it
   # rounds times to a fixed frame rate and then complains about the irregular frames of a slow emulator.
   ffprobe -v error -count_frames -show_packets -show_streams -of json "$file" \
@@ -27,9 +26,10 @@ check_recording() {
     return 1
   fi
   python3 - "$work/recording.json" "$@" << 'PY'
-import json, sys
+import json, os, sys
 
-path, name, shortest, longest = sys.argv[1:]
+path, file, shortest, longest = sys.argv[1:]
+name = os.path.basename(file)
 recording = json.load(open(path))
 video, audio = (next(s for s in recording["streams"] if s["codec_type"] == t) for t in ("video", "audio"))
 assert video["codec_name"] == "h264" and (video["width"], video["height"]) == (640, 360), video
@@ -49,16 +49,28 @@ for key in ("start_time", "duration"):
 PY
 }
 
-check_recording h264 8 13
-check_recording hidden 18 45
+check_recording "$work"/recordings/h264-*.mp4 8 13
+check_recording "$work"/recordings/hidden-*.mp4 18 45
+# The test cuts the connection once, so there must be exactly two recordings.
+recordings=("$work"/recordings/reconnect-*.mp4)
+if [ ${#recordings[@]} != 2 ]; then
+  echo "Expected 2 recordings around the reconnection, not ${#recordings[@]}"
+  exit 1
+fi
+for file in "${recordings[@]}"; do
+  check_recording "$file" 3 12
+done
 
-# Prints the loudest sample in dB. Extra arguments select a part of the recording.
+# Prints the loudest sample in dB from the given second on. Decodes from the start, because seeking near the
+# end of these recordings sometimes finds nothing.
 loudness() {
-  ffmpeg -nostdin -hide_banner "$@" -i "$work"/recordings/hidden-*.mp4 -vn -af volumedetect -f null - 2>&1 \
+  ffmpeg -nostdin -hide_banner -i "$hidden" -vn -af "atrim=start=$1,volumedetect" -f null - 2>&1 \
     | sed -n 's/.*max_volume: \(.*\) dB/\1/p'
 }
-whole=$(loudness)
-muted=$(loudness -sseof -2)
+hidden=$(ls "$work"/recordings/hidden-*.mp4)
+duration=$(ffprobe -v error -select_streams a -show_entries stream=duration -of csv=p=0 "$hidden" | tr -d ,)
+whole=$(loudness 0)
+muted=$(loudness "$(awk -v duration="$duration" 'BEGIN { print duration - 2 }')")
 echo "Loudest sample: $whole dB in all, $muted dB while muted"
 # AAC with 16 bits shows silence as -91 dB.
 awk -v muted="$muted" 'BEGIN { exit !(muted != "" && muted < -80) }' || { echo "Muting does not work"; exit 1; }

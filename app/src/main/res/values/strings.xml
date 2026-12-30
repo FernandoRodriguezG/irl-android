@@ -22,6 +22,7 @@
     <string name="live_forget">Delete server and key</string>
     <string name="live_unencrypted">This server is not encrypted. Others on the network could see your stream key. Use rtmps:// if your platform offers it.</string>
     <string name="live_connecting">Connecting…</string>
+    <string name="live_reconnecting">Connection lost. Trying again…</string>
     <string name="live_stopping">Stopping…</string>
     <string name="live_on">LIVE</string>
     <string name="live_channel">Live stream</string>

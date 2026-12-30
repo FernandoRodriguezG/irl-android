@@ -25,6 +25,7 @@ dependencies {
     api(project(":media"))
     api(project(":protocol:rtmp"))
     implementation(libs.androidx.annotation)
+    implementation(libs.kotlinx.coroutines.android) // For the main thread.
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(kotlin("test-junit"))
     androidTestImplementation(libs.androidx.test.runner)
