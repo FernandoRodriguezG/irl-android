@@ -8,7 +8,6 @@ import io.github.fernandorodriguezg.patadeperro.media.CameraControls
 import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
-import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -32,9 +31,15 @@ class BroadcastTest {
         GrantPermissionRule.grant(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
     @Test
-    fun streamsCameraAndMicrophone() {
-        val url = InstrumentationRegistry.getArguments().getString("rtmpServer")?.let { "$it/h264" }
-        assumeNotNull(url)
+    fun streamsCameraAndMicrophone() = stream("rtmpServer", "/h264")
+
+    @Test
+    fun streamsOverSrt() = stream("srtServer", "?streamid=publish:srt&latency=500")
+
+    private fun stream(argument: String, path: String) {
+        val server = InstrumentationRegistry.getArguments().getString(argument)
+        assumeNotNull(server)
+        val address = StreamAddress.parse(server + path)
         val camera = Camera(InstrumentationRegistry.getInstrumentation().targetContext)
         val info = checkNotNull(camera.find(CameraFacing.BACK))
         var isLive = false
@@ -47,7 +52,7 @@ class BroadcastTest {
                 withTimeout(60.seconds) {
                     // Small, because the emulator has no hardware encoder.
                     val settings = StreamSettings(size = VideoSize(640, 360), videoBitrate = 800_000)
-                    broadcast(RtmpUrl.parse(checkNotNull(url)), settings, renderer, StreamControls(stop)) {
+                    broadcast(address, settings, renderer, StreamControls(stop)) {
                         isLive = true
                         launch {
                             delay(10.seconds)

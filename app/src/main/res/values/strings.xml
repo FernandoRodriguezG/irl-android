@@ -18,9 +18,10 @@
     <string name="live_cancel">Cancel</string>
     <string name="live_server">Server</string>
     <string name="live_key">Stream key</string>
+    <string name="live_stream_id">Stream ID (if the server needs one)</string>
     <string name="live_portrait">Vertical video</string>
     <string name="live_forget">Delete server and key</string>
-    <string name="live_unencrypted">This server is not encrypted. Others on the network could see your stream key. Use rtmps:// if your platform offers it.</string>
+    <string name="live_unencrypted">This connection is not encrypted. Others on the network could see your stream and its key. Use rtmps:// if your platform offers it.</string>
     <string name="live_connecting">Connecting…</string>
     <string name="live_reconnecting">Connection lost. Trying again…</string>
     <string name="live_stopping">Stopping…</string>
@@ -51,6 +52,7 @@
     <string name="link_other_streams">other streams</string>
     <string name="link_video_codec">H.265</string>
     <string name="link_audio">audio settings</string>
+    <string name="link_srt">SRT settings</string>
     <string name="link_obs">OBS</string>
     <string name="link_chat">Twitch and Kick channels</string>
     <string name="link_quick_buttons">quick buttons</string>

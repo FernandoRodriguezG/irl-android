@@ -54,6 +54,7 @@ class PataDePerroApplication : Application() {
 
     /** Remembers what is in the form, so that the user does not have to type it again. */
     fun saveForm() {
+        form.hideStreamId()
         val target = form.toTarget()
         save { it.copy(stream = target) }
     }
@@ -74,7 +75,7 @@ class PataDePerroApplication : Application() {
         if (engine.live.value.status != LiveStatus.OFF) {
             linkProblem = getString(R.string.link_live)
         } else if (accepted != null) {
-            form.fill(StreamTarget(accepted.url.connectUrl, accepted.url.streamKey, form.isPortrait))
+            form.fill(StreamTarget(accepted.address.server, accepted.address.key, form.isPortrait))
             saveForm()
             changeQuality(accepted.quality)
         }

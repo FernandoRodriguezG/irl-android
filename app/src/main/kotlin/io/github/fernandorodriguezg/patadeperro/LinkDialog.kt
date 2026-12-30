@@ -51,7 +51,7 @@ private fun Changes(link: LinkImport) {
         Text(text = stringResource(R.string.link_destination))
         Text(text = link.host, style = MaterialTheme.typography.titleMedium)
         Text(text = stringResource(R.string.link_warning))
-        if (!link.url.isSecure) {
+        if (!link.address.isEncrypted) {
             Text(text = stringResource(R.string.live_unencrypted), color = MaterialTheme.colorScheme.error)
         }
         Text(text = stringResource(R.string.link_name, link.name))

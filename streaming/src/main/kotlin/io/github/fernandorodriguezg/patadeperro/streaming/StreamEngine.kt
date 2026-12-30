@@ -11,7 +11,6 @@ import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.EncoderException
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.deviceRotation
-import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,26 +91,26 @@ class StreamEngine(private val context: Context) {
     /** Works before and during a stream. */
     fun toggleMute() = mutableIsMuted.update { !it }
 
-    /** [address] is a full RTMP address with the stream key. Returns whether it starts, with the result in [live]. */
+    /** [address] is a full RTMP or SRT address with the key. Returns whether it starts, with the result in [live]. */
     @RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
     fun startStream(address: String, settings: StreamSettings): Boolean {
-        val url = if (live.value.status == LiveStatus.OFF) parse(address) else null
-        if (url != null) {
-            launchStream(url, settings)
+        val parsed = if (live.value.status == LiveStatus.OFF) parse(address) else null
+        if (parsed != null) {
+            launchStream(parsed, settings)
         }
-        return url != null
+        return parsed != null
     }
 
-    private fun parse(address: String): RtmpUrl? =
+    private fun parse(address: String): StreamAddress? =
         try {
-            RtmpUrl.parse(address)
+            StreamAddress.parse(address)
         } catch (exception: IllegalArgumentException) {
             mutableLive.value = LiveState(problem = exception.message)
             null
         }
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    private fun launchStream(url: RtmpUrl, settings: StreamSettings) {
+    private fun launchStream(address: StreamAddress, settings: StreamSettings) {
         fps.value = settings.fps
         mutableLive.value = LiveState(LiveStatus.CONNECTING)
         stop = Job()
@@ -119,7 +118,7 @@ class StreamEngine(private val context: Context) {
             var problem: String? = null
             try {
                 keepLive(RECONNECT_DELAY, stop::isCompleted, ::showLost) { onLive ->
-                    broadcast(url, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
+                    broadcast(address, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
                         onLive()
                         showLive()
                     }

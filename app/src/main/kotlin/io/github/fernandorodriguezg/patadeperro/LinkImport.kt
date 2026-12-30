@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import io.github.fernandorodriguezg.patadeperro.data.VideoQuality
 import io.github.fernandorodriguezg.patadeperro.protocol.MoblinLink
 import io.github.fernandorodriguezg.patadeperro.protocol.MoblinLinkException
-import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
+import io.github.fernandorodriguezg.patadeperro.streaming.StreamAddress
 
 /** A part of a link that this app cannot use yet. */
 enum class IgnoredSetting(@param:StringRes val label: Int) {
@@ -12,6 +12,7 @@ enum class IgnoredSetting(@param:StringRes val label: Int) {
     RESOLUTION(R.string.settings_resolution),
     FPS(R.string.settings_fps),
     VIDEO_CODEC(R.string.link_video_codec),
+    SRT(R.string.link_srt),
     AUDIO(R.string.link_audio),
     OBS(R.string.link_obs),
     CHAT(R.string.link_chat),
@@ -21,16 +22,16 @@ enum class IgnoredSetting(@param:StringRes val label: Int) {
     MOBLIN_CLOUD(R.string.link_moblin_cloud),
 }
 
-/** What a `moblin://` link would change, to show it before doing anything. [url] holds the stream key. */
+/** What a `moblin://` link would change, to show it before doing anything. [address] holds the stream key. */
 class LinkImport(
     val name: String,
-    val url: RtmpUrl,
+    val address: StreamAddress,
     val quality: VideoQuality,
     val ignored: Set<IgnoredSetting>,
 ) {
     /** The computer that would receive the video. This is what the user has to recognize. */
     val host: String
-        get() = "${url.host}:${url.port}"
+        get() = "${address.host}:${address.port}"
 
     companion object {
         private const val MAX_NAME_LENGTH = 40
@@ -50,6 +51,7 @@ class LinkImport(
                 IgnoredSetting.RESOLUTION to (video?.resolution != null && height == null),
                 IgnoredSetting.FPS to (video?.fps != null && fps == null),
                 IgnoredSetting.VIDEO_CODEC to (video?.codec == MoblinLink.VideoCodec.H265),
+                IgnoredSetting.SRT to (stream.srt != null),
                 IgnoredSetting.AUDIO to (stream.audio != null),
                 IgnoredSetting.OBS to (stream.obs != null),
                 IgnoredSetting.CHAT to (stream.twitch != null || stream.kick != null),
@@ -60,7 +62,7 @@ class LinkImport(
             ).filterValues { it }.keys
             return LinkImport(
                 name = clean(stream.name),
-                url = parseUrl(stream.url),
+                address = parseAddress(stream.url),
                 quality = current.copy(
                     height = height ?: current.height,
                     fps = fps ?: current.fps,
@@ -70,20 +72,20 @@ class LinkImport(
             )
         }
 
-        private fun parseUrl(text: String): RtmpUrl {
+        private fun parseAddress(text: String): StreamAddress {
             val compact = text.filterNot { it.isWhitespace() }
-            val url = try {
-                RtmpUrl.parse(compact)
+            val address = try {
+                StreamAddress.parse(compact)
             } catch (@Suppress("SwallowedException") exception: IllegalArgumentException) {
-                val isSrt = compact.startsWith("srt", ignoreCase = true)
-                val problem = if (isSrt) "needs SRT, which is not supported yet" else "has an invalid address"
+                val isBonded = compact.startsWith("srtla:", ignoreCase = true)
+                val problem = if (isBonded) "needs SRTLA, which is not supported yet" else "has an invalid address"
                 throw MoblinLinkException("The link $problem")
             }
             // Other characters can be invisible, change the reading direction, or look like Latin letters.
-            if (url.connectUrl.any { it !in '!'..'~' }) {
+            if (address.server.any { it !in '!'..'~' }) {
                 throw MoblinLinkException("The server address has unusual characters")
             }
-            return url
+            return address
         }
 
         /** The name is free text. Keep it from filling the screen or imitating the rest of the dialog. */

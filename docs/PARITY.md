@@ -25,15 +25,15 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose. Up to 1080p60 so far, without a choice of codec | P0 | M | CI-tested (emulator), in part |
 | Streaming in background | `UIBackgroundModes` in `Info.plist` | Foreground service, types `camera` and `microphone` | P0 | M | CI-tested (emulator) |
 | Secret storage | `Various/Keychain.swift` | Android Keystore (AES-GCM) | P0 | S | CI-tested (emulator) |
-| `moblin://` settings links | `Various/MoblinSettingsUrl.swift`, `ModelSettingsUrl.swift` | Intent filter + pure Kotlin parser. RTMP(S) streams only, other sections are listed as ignored | P1 | M | Done locally, in part |
+| `moblin://` settings links | `Various/MoblinSettingsUrl.swift`, `ModelSettingsUrl.swift` | Intent filter + pure Kotlin parser. RTMP(S) and SRT streams, other sections are listed as ignored | P1 | M | Done locally, in part |
 | Multi streaming | `SettingsStreamMultiStreaming` | Several RTMP outputs, one encoder | P2 | M | Not started |
 
 ## Phase 2: SRT, bonding and resilience
 
 | Feature | Swift source | Android equivalent | Prio | Diff | Status |
 |---|---|---|---|---|---|
-| MPEG-TS muxing | `HK/Mpeg/MpegTsWriter.swift` and siblings | `:protocol:mpegts`, H.264, H.265 and AAC. Not used by the app yet. Missing: Opus, timecodes | P0 | M | In progress |
-| SRT publish | `HK/Srt/SrtSender.swift` ("Moblin"), `SrtStreamOfficial.swift` (libsrt) | `:protocol:srt`, a Kotlin port of the Swift sender. Not used by the app yet. Missing: encryption, statistics; libsrt through the NDK stays the fallback | P0 | XL | In progress |
+| MPEG-TS muxing | `HK/Mpeg/MpegTsWriter.swift` and siblings | `:protocol:mpegts`, H.264, H.265 and AAC. Missing: Opus, timecodes | P0 | M | In progress |
+| SRT publish | `HK/Srt/SrtSender.swift` ("Moblin"), `SrtStreamOfficial.swift` (libsrt) | `:protocol:srt`, a Kotlin port of the Swift sender. Missing: encryption, statistics; libsrt through the NDK stays the fallback | P0 | XL | In progress |
 | SRTLA bonding | `Media/Srtla/Client/`, `Media/Srtla/Common/` | Pure Kotlin logic; sockets bound with `Network.bindSocket` | P0 | L | Not started |
 | Connection priorities | `SettingsStreamSrtConnectionPriorities` | Same logic | P1 | S | Not started |
 | Adaptive bitrate (BELABOX, fast, slow, custom) | `Media/AdaptiveBitrate/` | Pure Kotlin; see the license note in `ARCHITECTURE.md` | P0 | M | Not started |
