@@ -45,10 +45,10 @@ class CameraTest {
     private suspend fun CoroutineScope.showPicture(facing: CameraFacing, renderer: VideoRenderer, reader: ImageReader) {
         val info = assertNotNull(camera.find(facing), "No $facing camera")
         renderer.setInputSize(info.size)
-        val zoom = MutableStateFlow(1f)
-        val capture = launch { camera.capture(info, renderer.input, zoom) }
+        val controls = MutableStateFlow(CameraControls())
+        val capture = launch { camera.capture(info, renderer.input, controls) }
         withTimeout(20.seconds) { waitForPicture(reader) }
-        zoom.value = info.zoomRange.endInclusive
+        controls.value = CameraControls(zoom = info.zoomRange.endInclusive, isTorchOn = true)
         withTimeout(10.seconds) {
             waitForPicture(reader)
             capture.cancelAndJoin()

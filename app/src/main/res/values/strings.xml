@@ -7,6 +7,10 @@
     <string name="camera_retry">Try again</string>
     <string name="camera_switch">Switch camera</string>
     <string name="zoom_level">%1$.1fx</string>
+    <string name="zoom_whole">%1$dx</string>
+    <string name="camera_torch">Torch</string>
+    <string name="mute">Mute</string>
+    <string name="muted">Muted</string>
     <string name="live_start">Go live</string>
     <string name="live_stop">Stop</string>
     <string name="live_cancel">Cancel</string>

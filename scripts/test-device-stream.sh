@@ -50,5 +50,16 @@ PY
 }
 
 check_recording h264 8 13
-check_recording hidden 15 40
+check_recording hidden 18 45
+
+# Prints the loudest sample in dB. Extra arguments select a part of the recording.
+loudness() {
+  ffmpeg -nostdin -hide_banner "$@" -i "$work"/recordings/hidden-*.mp4 -vn -af volumedetect -f null - 2>&1 \
+    | sed -n 's/.*max_volume: \(.*\) dB/\1/p'
+}
+whole=$(loudness)
+muted=$(loudness -sseof -2)
+echo "Loudest sample: $whole dB in all, $muted dB while muted"
+# AAC with 16 bits shows silence as -91 dB.
+awk -v muted="$muted" 'BEGIN { exit !(muted != "" && muted < -80) }' || { echo "Muting does not work"; exit 1; }
 echo "Device stream OK"

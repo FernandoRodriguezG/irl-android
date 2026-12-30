@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.RequiresPermission
 import io.github.fernandorodriguezg.patadeperro.media.Camera
+import io.github.fernandorodriguezg.patadeperro.media.CameraControls
 import io.github.fernandorodriguezg.patadeperro.media.CameraException
 import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.EncoderException
@@ -43,13 +44,14 @@ class StreamEngine(private val context: Context) {
 
     private val mutableCamera = MutableStateFlow(CameraState())
     val camera: StateFlow<CameraState> = mutableCamera.asStateFlow()
-    private var zoomRange = 1f..1f
     private val isVisible = MutableStateFlow(false)
     private val attempt = MutableStateFlow(0)
     private val fps = MutableStateFlow(StreamSettings().fps)
 
     private val mutableLive = MutableStateFlow(LiveState())
     val live: StateFlow<LiveState> = mutableLive.asStateFlow()
+    private val mutableIsMuted = MutableStateFlow(false)
+    val isMuted: StateFlow<Boolean> = mutableIsMuted.asStateFlow()
     private var stream: Job? = null
     private var stop = Job()
 
@@ -76,10 +78,17 @@ class StreamEngine(private val context: Context) {
 
     fun retryCamera() = attempt.update { it + 1 }
 
-    fun switchCamera() = mutableCamera.update { it.copy(facing = it.facing.other(), zoom = 1f) }
+    fun switchCamera() = mutableCamera.update { it.copy(facing = it.facing.other(), zoom = 1f, isTorchOn = false) }
 
     /** [change] is relative: 2 doubles the zoom. */
-    fun changeZoom(change: Float) = mutableCamera.update { it.copy(zoom = (it.zoom * change).coerceIn(zoomRange)) }
+    fun changeZoom(change: Float) = setZoom(camera.value.zoom * change)
+
+    fun setZoom(zoom: Float) = mutableCamera.update { it.copy(zoom = zoom.coerceIn(it.zoomRange)) }
+
+    fun toggleTorch() = mutableCamera.update { it.copy(isTorchOn = !it.isTorchOn) }
+
+    /** Works before and during a stream. */
+    fun toggleMute() = mutableIsMuted.update { !it }
 
     /** [address] is a full RTMP address with the stream key. Returns whether it starts, with the result in [live]. */
     @RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
@@ -107,7 +116,7 @@ class StreamEngine(private val context: Context) {
         stream = scope.launch {
             var problem: String? = null
             try {
-                broadcast(url, settings, renderer, stop) {
+                broadcast(url, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
                     mutableLive.value = LiveState(LiveStatus.LIVE, liveSince = System.currentTimeMillis())
                 }
             } catch (exception: IOException) {
@@ -159,9 +168,10 @@ class StreamEngine(private val context: Context) {
         val info = cameras.find(facing, fps)
             ?: cameras.find(facing.other(), fps)
             ?: throw CameraException("This device has no camera")
-        zoomRange = info.zoomRange
+        mutableCamera.update { it.copy(zoomRange = info.zoomRange, hasTorch = info.hasTorch) }
         renderer.setInputSize(info.size)
-        cameras.capture(info, renderer.input, camera.map { it.zoom }.distinctUntilChanged())
+        val controls = camera.map { CameraControls(it.zoom, it.isTorchOn) }.distinctUntilChanged()
+        cameras.capture(info, renderer.input, controls)
     }
 
     private companion object {

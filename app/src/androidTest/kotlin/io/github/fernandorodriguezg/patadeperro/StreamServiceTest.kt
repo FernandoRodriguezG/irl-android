@@ -58,7 +58,13 @@ class StreamServiceTest {
         assertFalse(app.getSystemService(PowerManager::class.java).isInteractive, "The screen is still on")
         assertEquals(LiveStatus.LIVE, app.engine.live.value.status, app.engine.live.value.problem)
 
-        instrumentation.runOnMainSync { app.engine.stopStream() }
+        // The script checks that the end of the recording is silent.
+        instrumentation.runOnMainSync { app.engine.toggleMute() }
+        SystemClock.sleep(4000)
+        instrumentation.runOnMainSync {
+            app.engine.stopStream()
+            app.engine.toggleMute()
+        }
         waitFor(LiveStatus.OFF)
         assertEquals(null, app.engine.live.value.problem)
     }

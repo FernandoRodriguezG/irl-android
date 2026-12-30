@@ -77,19 +77,12 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
                 detectTransformGestures { _, _, zoom, _ -> engine.changeZoom(zoom) }
             },
         )
-        Row(
+        Column(
             modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.zoom_level, state.zoom),
-                color = Color.White,
-                modifier = Modifier.padding(end = 16.dp),
-            )
-            FilledTonalButton(onClick = engine::switchCamera, modifier = Modifier.padding(end = 16.dp)) {
-                Text(text = stringResource(R.string.camera_switch))
-            }
-            LiveButton(app, live)
+            ControlBar(engine)
+            MainButtons(app, live, zoom = state.zoom)
         }
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().safeDrawingPadding().padding(16.dp)) {
             LiveLabel(
@@ -103,6 +96,22 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
                 }
             }
         }
+    }
+}
+
+@RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
+@Composable
+private fun MainButtons(app: PataDePerroApplication, live: LiveState, zoom: Float) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.zoom_level, zoom),
+            color = Color.White,
+            modifier = Modifier.padding(end = 16.dp),
+        )
+        FilledTonalButton(onClick = app.engine::switchCamera, modifier = Modifier.padding(end = 16.dp)) {
+            Text(text = stringResource(R.string.camera_switch))
+        }
+        LiveButton(app, live)
     }
 }
 

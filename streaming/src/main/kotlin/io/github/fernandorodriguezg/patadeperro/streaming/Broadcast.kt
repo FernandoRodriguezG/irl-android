@@ -13,13 +13,12 @@ import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpMetadata
 import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpUrl
 import io.github.fernandorodriguezg.patadeperro.rtmp.VideoCodec
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Streams what [renderer] draws, with the microphone, until [stop] completes. The shape of the video cannot
+ * Streams what [renderer] draws, with the microphone, until `controls.stop` completes. The shape of the video cannot
  * change while live, because servers do not expect it. If the device is held differently, black bars fill the rest.
  *
  * [onLive] is called when the server accepts the stream. Throws `IOException` for network problems and
@@ -30,7 +29,7 @@ suspend fun broadcast(
     url: RtmpUrl,
     settings: StreamSettings,
     renderer: VideoRenderer,
-    stop: Job,
+    controls: StreamControls,
     onLive: () -> Unit = {},
 ) = coroutineScope {
     val size = if (settings.isPortrait) settings.size.rotated() else settings.size
@@ -53,10 +52,10 @@ suspend fun broadcast(
     launch {
         live.await()
         launch { encodeVideo(renderer, video, packager::addVideo) }
-        launch { encodeMicrophone(settings.audioBitrate, packager::addAudio) }
+        launch { encodeMicrophone(settings.audioBitrate, controls.isMuted, packager::addAudio) }
     }
     launch {
-        stop.join()
+        controls.stop.join()
         packager.close()
     }
     RtmpClient().publish(url, metadata, packager.tags) {
