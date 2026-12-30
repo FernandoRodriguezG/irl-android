@@ -30,4 +30,22 @@
     <string name="settings_bitrate_value">%1$d Mbit/s</string>
     <string name="settings_bitrate_hint">Stay well below your upload speed and the limit of your platform.</string>
     <string name="settings_close">Done</string>
+    <string name="link_title">Change where you stream?</string>
+    <string name="link_destination">A link wants to send your next streams to:</string>
+    <string name="link_warning">Accept only if you know this server and trust who sent the link. It replaces your current server and stream key.</string>
+    <string name="link_name">Name in the link: %1$s</string>
+    <string name="link_quality">Quality: %1$dp, %2$d fps, %3$.1f Mbit/s</string>
+    <string name="link_ignored">Not supported yet, will be ignored: %1$s</string>
+    <string name="link_accept">Use this server</string>
+    <string name="link_failed">The link was not used</string>
+    <string name="link_live">Stop the stream before you use a link.</string>
+    <string name="link_other_streams">other streams</string>
+    <string name="link_video_codec">H.265</string>
+    <string name="link_audio">audio settings</string>
+    <string name="link_obs">OBS</string>
+    <string name="link_chat">Twitch and Kick channels</string>
+    <string name="link_quick_buttons">quick buttons</string>
+    <string name="link_web_browser">web browser</string>
+    <string name="link_remote_control">remote control</string>
+    <string name="link_moblin_cloud">Moblin Cloud</string>
 </resources>

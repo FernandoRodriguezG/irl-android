@@ -25,7 +25,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose. Up to 1080p60 so far, without a choice of codec | P0 | M | CI-tested (emulator), in part |
 | Streaming in background | `UIBackgroundModes` in `Info.plist` | Foreground service, types `camera` and `microphone` | P0 | M | CI-tested (emulator) |
 | Secret storage | `Various/Keychain.swift` | Android Keystore (AES-GCM) | P0 | S | CI-tested (emulator) |
-| `moblin://` settings links | `Various/MoblinSettingsUrl.swift`, `ModelSettingsUrl.swift` | Intent filter + pure Kotlin parser | P1 | M | Not started |
+| `moblin://` settings links | `Various/MoblinSettingsUrl.swift`, `ModelSettingsUrl.swift` | Intent filter + pure Kotlin parser. RTMP(S) streams only, other sections are listed as ignored | P1 | M | Done locally, in part |
 | Multi streaming | `SettingsStreamMultiStreaming` | Several RTMP outputs, one encoder | P2 | M | Not started |
 
 ## Phase 2: SRT, bonding and resilience
