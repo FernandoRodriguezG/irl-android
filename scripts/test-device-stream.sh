@@ -61,13 +61,16 @@ for file in "${recordings[@]}"; do
   check_recording "$file" 3 12
 done
 
-# Prints the loudest sample in dB. Extra arguments select a part of the recording.
+# Prints the loudest sample in dB from the given second on. Decodes from the start, because seeking near the
+# end of these recordings sometimes finds nothing.
 loudness() {
-  ffmpeg -nostdin -hide_banner "$@" -i "$work"/recordings/hidden-*.mp4 -vn -af volumedetect -f null - 2>&1 \
+  ffmpeg -nostdin -hide_banner -i "$hidden" -vn -af "atrim=start=$1,volumedetect" -f null - 2>&1 \
     | sed -n 's/.*max_volume: \(.*\) dB/\1/p'
 }
-whole=$(loudness)
-muted=$(loudness -sseof -2)
+hidden=$(ls "$work"/recordings/hidden-*.mp4)
+duration=$(ffprobe -v error -select_streams a -show_entries stream=duration -of csv=p=0 "$hidden" | tr -d ,)
+whole=$(loudness 0)
+muted=$(loudness "$(awk -v duration="$duration" 'BEGIN { print duration - 2 }')")
 echo "Loudest sample: $whole dB in all, $muted dB while muted"
 # AAC with 16 bits shows silence as -91 dB.
 awk -v muted="$muted" 'BEGIN { exit !(muted != "" && muted < -80) }' || { echo "Muting does not work"; exit 1; }
