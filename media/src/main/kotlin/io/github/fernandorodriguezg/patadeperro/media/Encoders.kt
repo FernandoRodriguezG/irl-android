@@ -43,9 +43,12 @@ suspend fun encodeVideo(renderer: VideoRenderer, settings: VideoEncoderSettings,
         }
     }
 
-/** Records and encodes the microphone as AAC, 48 kHz mono, until the coroutine is cancelled. */
+/**
+ * Records and encodes the microphone as AAC, 48 kHz mono, until the coroutine is cancelled. While [isMuted]
+ * it encodes silence, because servers and players expect sound without gaps.
+ */
 @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-suspend fun encodeMicrophone(bitrate: Int, onData: (EncodedData) -> Unit) =
+suspend fun encodeMicrophone(bitrate: Int, isMuted: () -> Boolean, onData: (EncodedData) -> Unit) =
     encode(MediaFormat.MIMETYPE_AUDIO_AAC, { audioFormat(bitrate) }) { codec ->
         val bufferSize = AudioRecord.getMinBufferSize(AUDIO_SAMPLE_RATE, CHANNEL, PCM).coerceAtLeast(SAMPLES * 2 * 8)
         // This source is tuned for video: it uses the microphone that points where the camera does.
@@ -57,7 +60,7 @@ suspend fun encodeMicrophone(bitrate: Int, onData: (EncodedData) -> Unit) =
             }
             codec.start()
             record.startRecording()
-            record.copyTo(codec, onData)
+            record.copyTo(codec, isMuted, onData)
         } finally {
             record.release()
         }
@@ -126,7 +129,7 @@ private fun audioFormat(bitrate: Int): MediaFormat {
     return format
 }
 
-private suspend fun AudioRecord.copyTo(codec: MediaCodec, onData: (EncodedData) -> Unit) {
+private suspend fun AudioRecord.copyTo(codec: MediaCodec, isMuted: () -> Boolean, onData: (EncodedData) -> Unit) {
     val clock = AudioClock(AUDIO_SAMPLE_RATE)
     val stamp = AudioTimestamp()
     val samples = ByteArray(SAMPLES * 2)
@@ -135,6 +138,9 @@ private suspend fun AudioRecord.copyTo(codec: MediaCodec, onData: (EncodedData) 
         val size = read(samples, 0, samples.size)
         if (size < 0) {
             throw EncoderException("The microphone failed with error $size")
+        }
+        if (isMuted()) {
+            samples.fill(0)
         }
         val hasStamp = getTimestamp(stamp, AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS
         val time = clock.next(

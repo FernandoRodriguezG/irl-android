@@ -12,7 +12,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
   device tests that CI runs on emulators with Android 10 and 15.
 - `:streaming`: joins camera, microphone and RTMP in `StreamEngine`, which does not depend on any screen.
   `scripts/test-device-stream.sh` streams from an emulator to MediaMTX and checks the recordings.
-- `:app`: permissions, preview, camera switch, pinch zoom, and "Go live" with server and stream key. The
+- `:app`: permissions, preview, camera switch, pinch zoom, zoom buttons, torch, mute, and "Go live" with server and stream key. The
   stream is H.264 up to 1080p, 60 fps and 9 Mbit/s, horizontal or vertical. The default is 720p, 30 fps and
   3 Mbit/s. A foreground service
   keeps it running when the user leaves the app or the screen is off.
@@ -35,6 +35,8 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | Encrypted settings | Yes | See the checks of the pull request, with the Keystore of the emulators, without the "Go live" screen | Not yet |
 | Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | Not yet |
 | `moblin://` links | Yes | See the checks of the pull request, opened through Android on emulators | Not yet |
+| Zoom buttons and mute | Yes | See the checks of the pull request: the buttons, and that a muted recording is silent | Not yet |
+| Torch | Yes | Only that the camera accepts it | Not yet |
 
 ## Owner decisions
 
@@ -52,7 +54,7 @@ Open:
 
 ## Next
 
-Phase 1: camera controls (torch, focus, zoom presets, stabilization) and mute.
+Phase 1: manual focus and stabilization. Then the one hour test.
 
 ## Phone checklist
 
@@ -66,4 +68,6 @@ Test phone: Pixel Fold (first generation), Android 17.
 5. Switch to the front camera while live at 60 fps. The stream must go on.
 6. Reopen the app. The settings must be the same.
 7. Open a `moblin://` link from another app. The dialog must show the server. Try Cancel, and then accept.
-8. Stream for 30 minutes. Clap near the end: sound and picture must still match. Note whether the phone gets hot.
+8. Try every zoom button. Turn the torch on, also while live, and switch cameras. The torch must go off.
+9. While live, mute, talk, unmute and talk again. The recording must have only the second part.
+10. Stream for 30 minutes. Clap near the end: sound and picture must still match. Note whether the phone gets hot.

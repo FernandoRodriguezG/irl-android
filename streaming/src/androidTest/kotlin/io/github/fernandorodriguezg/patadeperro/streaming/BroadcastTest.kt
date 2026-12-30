@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import io.github.fernandorodriguezg.patadeperro.media.Camera
+import io.github.fernandorodriguezg.patadeperro.media.CameraControls
 import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
@@ -40,13 +41,13 @@ class BroadcastTest {
         VideoRenderer().use { renderer ->
             renderer.setInputSize(info.size)
             runBlocking {
-                val capture = launch { camera.capture(info, renderer.input, flowOf(1f)) }
+                val capture = launch { camera.capture(info, renderer.input, flowOf(CameraControls())) }
                 delay(2.seconds)
                 val stop = Job()
                 withTimeout(60.seconds) {
                     // Small, because the emulator has no hardware encoder.
                     val settings = StreamSettings(size = VideoSize(640, 360), videoBitrate = 800_000)
-                    broadcast(RtmpUrl.parse(checkNotNull(url)), settings, renderer, stop) {
+                    broadcast(RtmpUrl.parse(checkNotNull(url)), settings, renderer, StreamControls(stop)) {
                         isLive = true
                         launch {
                             delay(10.seconds)

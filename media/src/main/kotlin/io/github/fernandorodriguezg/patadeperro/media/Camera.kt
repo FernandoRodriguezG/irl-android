@@ -35,12 +35,14 @@ enum class CameraFacing { BACK, FRONT }
 class CameraException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** One camera of the device, with the settings that we will use. */
+@Suppress("LongParameterList") // Only a list of properties.
 class CameraInfo internal constructor(
     val id: String,
     val facing: CameraFacing,
     val size: VideoSize,
     /** 1 is the normal lens. Values below 1 use the wide lens. */
     val zoomRange: ClosedFloatingPointRange<Float>,
+    val hasTorch: Boolean,
     internal val fpsRange: IntRange,
     internal val sensorArea: Rect,
 )
@@ -74,7 +76,7 @@ class Camera(context: Context) {
      * and another one can use the same surface. Throws [CameraException] if the camera fails.
      */
     @RequiresPermission(Manifest.permission.CAMERA)
-    suspend fun capture(info: CameraInfo, surface: Surface, zoom: Flow<Float>) {
+    suspend fun capture(info: CameraInfo, surface: Surface, controls: Flow<CameraControls>) {
         val callbacks = Callbacks()
         try {
             // Not cancellable: an opening camera cannot be closed until Android hands it over.
@@ -89,7 +91,7 @@ class Camera(context: Context) {
                 )
                 val session = callbacks.configured.await()
                 coroutineScope {
-                    launch { zoom.collect { session.start(info, surface, it) } }
+                    launch { controls.collect { session.start(info, surface, it) } }
                     callbacks.failed.await()
                 }
             } finally {
@@ -129,6 +131,7 @@ class Camera(context: Context) {
             facing = facing,
             size = size,
             zoomRange = characteristics.zoomRange(),
+            hasTorch = characteristics[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true,
             fpsRange = chooseFpsRange(possibleFpsRanges(fpsRanges, frameDuration), fps),
             sensorArea = sensorArea,
         )
@@ -141,11 +144,14 @@ class Camera(context: Context) {
         return 1f..(this[CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM] ?: 1f)
     }
 
-    private fun CameraCaptureSession.start(info: CameraInfo, surface: Surface, zoom: Float) {
+    private fun CameraCaptureSession.start(info: CameraInfo, surface: Surface, controls: CameraControls) {
         val request = device.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
         request.addTarget(surface)
         request[CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE] = Range(info.fpsRange.first, info.fpsRange.last)
-        val ratio = zoom.coerceIn(info.zoomRange)
+        if (controls.isTorchOn && info.hasTorch) {
+            request[CaptureRequest.FLASH_MODE] = CaptureRequest.FLASH_MODE_TORCH
+        }
+        val ratio = controls.zoom.coerceIn(info.zoomRange)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             request[CaptureRequest.CONTROL_ZOOM_RATIO] = ratio
         } else {
