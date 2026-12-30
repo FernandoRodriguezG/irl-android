@@ -13,8 +13,10 @@ import androidx.compose.foundation.AndroidExternalSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
@@ -25,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +43,6 @@ import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
 import io.github.fernandorodriguezg.patadeperro.streaming.LiveState
 import io.github.fernandorodriguezg.patadeperro.streaming.LiveStatus
-import io.github.fernandorodriguezg.patadeperro.streaming.StreamSettings
 
 @RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
 @Composable
@@ -61,6 +63,11 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
             button = stringResource(R.string.camera_retry),
             onClick = engine::retryCamera,
         )
+        return
+    }
+    var isInSettings by rememberSaveable { mutableStateOf(false) }
+    if (isInSettings) {
+        SettingsScreen(app, onClose = { isInSettings = false })
         return
     }
     Box(modifier = Modifier.fillMaxSize().keepScreenOn()) {
@@ -84,11 +91,18 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
             }
             LiveButton(app, live)
         }
-        LiveLabel(
-            live = live,
-            cameraProblem = state.problem,
-            modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(16.dp),
-        )
+        Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().safeDrawingPadding().padding(16.dp)) {
+            LiveLabel(
+                live = live,
+                cameraProblem = state.problem,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            if (live.status == LiveStatus.OFF) {
+                FilledTonalButton(onClick = { isInSettings = true }, modifier = Modifier.align(Alignment.End)) {
+                    Text(text = stringResource(R.string.settings_title))
+                }
+            }
+        }
     }
 }
 
@@ -96,7 +110,7 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
 @Composable
 private fun LiveButton(app: PataDePerroApplication, live: LiveState) {
     var isAsking by remember { mutableStateOf(false) }
-    val start = { app.startStream(app.form.address(), StreamSettings(isPortrait = app.form.isPortrait)) }
+    val start = { app.startStream(app.form.address(), app.streamSettings()) }
     // The stream also works without notifications. The user only loses the one with the Stop button.
     val askForNotifications = rememberLauncherForActivityResult(RequestPermission()) { start() }
     if (live.status == LiveStatus.OFF) {

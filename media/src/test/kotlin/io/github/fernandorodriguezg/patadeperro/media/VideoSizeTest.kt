@@ -25,5 +25,15 @@ class VideoSizeTest {
         assertEquals(24..30, chooseFpsRange(listOf(15..30, 24..30, 60..60), 30))
         assertEquals(24..60, chooseFpsRange(listOf(15..60, 24..60), 30))
         assertEquals(15..15, chooseFpsRange(listOf(15..15), 30))
+        assertEquals(30..30, chooseFpsRange(listOf(15..30, 30..30), 60))
+    }
+
+    @Test
+    fun `leaves out frame rates that the size cannot reach`() {
+        val ranges = listOf(30..30, 30..60, 60..60)
+        assertEquals(listOf(30..30), possibleFpsRanges(ranges, frameDuration = 33_333_333))
+        assertEquals(ranges, possibleFpsRanges(ranges, frameDuration = 16_666_667))
+        assertEquals(ranges, possibleFpsRanges(ranges, frameDuration = 0))
+        assertEquals(ranges, possibleFpsRanges(ranges, frameDuration = 1_000_000_000))
     }
 }

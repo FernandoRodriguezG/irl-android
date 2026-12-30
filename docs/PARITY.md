@@ -22,7 +22,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | AAC and Opus encoding. Missing: Opus | `HK/Codec/Audio/AudioEncoder.swift` | `MediaCodec` | P0 | S | CI-tested (emulator) |
 | RTMP: AMF0 and chunk streams | `HK/Rtmp/Amf/Amf.swift`, `RtmpChunk.swift` | `:protocol:rtmp` | P0 | M | CI-tested |
 | RTMP(S): FLV tags, handshake, publish session | `HK/Rtmp/RtmpStream.swift`, `RtmpSocket.swift`, `HK/Flv/Flv.swift` | `:protocol:rtmp`, `SSLSocket`. Missing: Adobe login in the URL (`authmod=adobe`) and Opus | P0 | L | CI-tested |
-| Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose | P0 | M | Not started |
+| Stream settings (resolution, FPS, bitrate, codec) | `Various/Settings/SettingsStream.swift` | DataStore + Compose. Up to 1080p60 so far, without a choice of codec | P0 | M | CI-tested (emulator), in part |
 | Streaming in background | `UIBackgroundModes` in `Info.plist` | Foreground service, types `camera` and `microphone` | P0 | M | CI-tested (emulator) |
 | Secret storage | `Various/Keychain.swift` | Android Keystore (AES-GCM) | P0 | S | CI-tested (emulator) |
 | `moblin://` settings links | `Various/MoblinSettingsUrl.swift`, `ModelSettingsUrl.swift` | Intent filter + pure Kotlin parser | P1 | M | Not started |

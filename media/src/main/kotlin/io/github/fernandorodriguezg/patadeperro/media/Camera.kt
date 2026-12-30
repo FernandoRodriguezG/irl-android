@@ -14,6 +14,7 @@ import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
 import android.os.Build
 import android.util.Range
+import android.util.Size
 import android.view.Surface
 import androidx.annotation.RequiresPermission
 import kotlinx.coroutines.CompletableDeferred
@@ -49,12 +50,23 @@ class Camera(context: Context) {
     private val manager = context.getSystemService(CameraManager::class.java)
     private val executor = Dispatchers.Default.asExecutor()
 
-    /** The main camera for [facing], or null if there is none. Android lists the main one first. */
-    fun find(facing: CameraFacing): CameraInfo? =
+    /**
+     * The main camera for [facing], or null if there is none. Android lists the main one first. It runs at
+     * [fps], or at its fastest if it cannot reach that.
+     */
+    fun find(facing: CameraFacing, fps: Int = 30): CameraInfo? =
         try {
-            manager.cameraIdList.firstNotNullOfOrNull { id -> describe(id)?.takeIf { it.facing == facing } }
+            manager.cameraIdList.firstNotNullOfOrNull { id -> describe(id, fps)?.takeIf { it.facing == facing } }
         } catch (exception: CameraAccessException) {
             throw CameraException("The cameras are not available", exception)
+        }
+
+    /** Whether the main camera of any side reaches [fps]. */
+    fun isSupported(fps: Int): Boolean =
+        try {
+            CameraFacing.entries.any { facing -> find(facing, fps)?.let { it.fpsRange.last >= fps } ?: false }
+        } catch (@Suppress("SwallowedException") exception: CameraException) {
+            false // The preview reports this problem.
         }
 
     /**
@@ -91,7 +103,7 @@ class Camera(context: Context) {
         }
     }
 
-    private fun describe(id: String): CameraInfo? {
+    private fun describe(id: String, fps: Int): CameraInfo? {
         val characteristics = manager.getCameraCharacteristics(id)
         val facing = when (characteristics[CameraCharacteristics.LENS_FACING]) {
             CameraCharacteristics.LENS_FACING_BACK -> CameraFacing.BACK
@@ -99,7 +111,8 @@ class Camera(context: Context) {
             else -> null
         }
         // Depth sensors and other special cameras have no normal video sizes.
-        val sizes = characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
+        val outputs = characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]
+        val sizes = outputs
             ?.getOutputSizes(SurfaceTexture::class.java)
             ?.map { VideoSize(it.width, it.height) }
         val fpsRanges = characteristics[CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES]
@@ -109,12 +122,14 @@ class Camera(context: Context) {
         if (facing == null || sizes.isNullOrEmpty()) {
             return null
         }
+        val size = chooseCaptureSize(sizes, limit = VideoSize(1920, 1080))
+        val frameDuration = outputs.getOutputMinFrameDuration(SurfaceTexture::class.java, Size(size.width, size.height))
         return CameraInfo(
             id = id,
             facing = facing,
-            size = chooseCaptureSize(sizes, limit = VideoSize(1920, 1080)),
+            size = size,
             zoomRange = characteristics.zoomRange(),
-            fpsRange = chooseFpsRange(fpsRanges, fps = 30),
+            fpsRange = chooseFpsRange(possibleFpsRanges(fpsRanges, frameDuration), fps),
             sensorArea = sensorArea,
         )
     }

@@ -20,4 +20,14 @@
     <string name="live_on">LIVE</string>
     <string name="live_channel">Live stream</string>
     <string name="live_notification">Your camera and microphone are in use. Tap to open the app.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_resolution">Resolution</string>
+    <string name="settings_height">%1$dp</string>
+    <string name="settings_fps">Frame rate</string>
+    <string name="settings_fps_value">%1$d fps</string>
+    <string name="settings_fps_hint">A camera that cannot reach this rate uses its highest one.</string>
+    <string name="settings_bitrate">Video bitrate</string>
+    <string name="settings_bitrate_value">%1$d Mbit/s</string>
+    <string name="settings_bitrate_hint">Stay well below your upload speed and the limit of your platform.</string>
+    <string name="settings_close">Done</string>
 </resources>

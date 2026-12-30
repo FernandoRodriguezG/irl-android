@@ -14,8 +14,18 @@ internal fun chooseCaptureSize(available: List<VideoSize>, limit: VideoSize): Vi
         ?: available.minWith(pixels)
 }
 
-/** A steady [fps] if possible. Otherwise the range that reaches it and slows down the least in the dark. */
+/** Leaves out ranges that are too fast for the capture size, which needs [frameDuration] nanoseconds per frame. */
+internal fun possibleFpsRanges(available: List<IntRange>, frameDuration: Long): List<IntRange> {
+    // Android reports 0 if it does not know. The tolerance is for durations that are rounded up.
+    val possible = available.filter { it.last * frameDuration <= 1_010_000_000L }
+    return possible.ifEmpty { available }
+}
+
+/**
+ * A steady [fps] if possible. Otherwise the range that reaches it and slows down the least in the dark. If
+ * none reaches it, the fastest.
+ */
 internal fun chooseFpsRange(available: List<IntRange>, fps: Int): IntRange =
     available.filter { it.last == fps }.maxByOrNull { it.first }
         ?: available.filter { fps in it }.maxByOrNull { it.first }
-        ?: available.maxBy { it.last }
+        ?: available.maxWith(compareBy({ it.last }, { it.first }))
