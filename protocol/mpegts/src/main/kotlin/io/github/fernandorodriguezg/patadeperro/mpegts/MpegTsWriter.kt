@@ -42,8 +42,11 @@ class MpegTsWriter(private val videoCodec: TsVideoCodec, sampleRate: Int, privat
             output.writeTable(STREAMS_PID, streams())
         }
         val config = if (isKeyFrame) videoConfig else ByteArray(0)
-        // A length of 0 means unknown, because video frames can be larger than the field allows.
-        val data = pesHeader(VIDEO_STREAM_ID, timeUs, length = 0) + videoCodec.delimiter + config + frame
+        val content = videoCodec.delimiter + config + frame
+        // 0 means unknown, for frames that are too large. The receiver then has to wait for the next frame to
+        // know that this one is complete.
+        val length = (PES_OPTIONAL_SIZE + content.size).takeIf { it <= 0xFFFF } ?: 0
+        val data = pesHeader(VIDEO_STREAM_ID, timeUs, length) + content
         output.writePackets(VIDEO_PID, data, if (isKeyFrame) byteArrayOf(RANDOM_ACCESS) else null)
         return output.toByteArray()
     }

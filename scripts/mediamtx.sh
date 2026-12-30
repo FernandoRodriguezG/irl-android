@@ -1,6 +1,6 @@
 # Sourced by the test scripts. Provides start_server and stop_server for MediaMTX, a real media server, which
 # accepts rtmp://127.0.0.1:19350/h264, /h265, /hidden and /reconnect and records them in
-# $work/recordings.
+# $work/recordings. The same names and /lossy work over SRT: srt://127.0.0.1:18890?streamid=publish:h264
 
 MEDIAMTX_VERSION=v1.23.0
 MEDIAMTX_SHA256=cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc
@@ -32,7 +32,8 @@ rtmpAddress: 127.0.0.1:19350
 rtsp: false
 hls: false
 webrtc: false
-srt: false
+srt: true
+srtAddress: 127.0.0.1:18890
 moq: false
 authInternalUsers:
   - user: any
@@ -45,6 +46,8 @@ authInternalUsers:
         path: hidden
       - action: publish
         path: reconnect
+      - action: publish
+        path: lossy
 pathDefaults:
   record: true
   recordPath: $work/recordings/%path-%s-%f

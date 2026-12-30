@@ -1,0 +1,50 @@
+package io.github.fernandorodriguezg.patadeperro.srt
+
+import java.net.URLDecoder
+
+/**
+ * Where to publish: `srt://host:port?streamid=...&latency=...`, with the latency in milliseconds. The stream
+ * id often holds a key, so it is a secret.
+ *
+ * Parsed by hand, because `java.net.URI` rejects characters that real stream ids contain.
+ */
+class SrtUrl private constructor(val host: String, val port: Int, val streamId: String?, val latencyMs: Int) {
+    /** Never shows the stream id, so it is safe in logs. */
+    override fun toString(): String = "srt://$host:$port?streamid=<redacted>"
+
+    companion object {
+        internal const val DEFAULT_LATENCY_MS = 3000 // As in Moblin.
+        private const val MAX_STREAM_ID_SIZE = 512
+        private val PATTERN =
+            Regex("""srt://(\[[0-9a-f:.]+]|[^/:@?#\[\]\s]+):(\d{1,5})/?(?:\?(.*))?""", RegexOption.IGNORE_CASE)
+
+        /** Throws [IllegalArgumentException], without quoting [url] because it holds a secret. */
+        fun parse(url: String): SrtUrl {
+            val match = requireNotNull(PATTERN.matchEntire(url.trim())) {
+                "Not a valid SRT URL. It needs a port, as in srt://host:port"
+            }
+            val (host, port, query) = match.destructured
+            require(port.toInt() in 1..65_535) { "Invalid port in SRT URL" }
+            val parameters = query.split('&').associate {
+                it.substringBefore('=').lowercase() to decode(it.substringAfter('=', ""))
+            }
+            // Going on without encryption would be a bad surprise.
+            require(parameters["passphrase"].isNullOrEmpty()) { "Encrypted SRT is not supported yet" }
+            val streamId = parameters["streamid"]?.ifEmpty { null }
+            require(streamId == null || streamId.toByteArray().size <= MAX_STREAM_ID_SIZE) {
+                "The stream id in the SRT URL is too long"
+            }
+            val latency = parameters["latency"]?.let { it.toIntOrNull() ?: -1 } ?: DEFAULT_LATENCY_MS
+            require(latency in 0..0xFFFF) { "Invalid latency in SRT URL" }
+            return SrtUrl(host.removeSurrounding("[", "]"), port.toInt(), streamId, latency)
+        }
+
+        private fun decode(value: String): String =
+            try {
+                URLDecoder.decode(value.replace("+", "%2B"), "UTF-8")
+            } catch (@Suppress("SwallowedException") exception: IllegalArgumentException) {
+                // The message would quote part of the secret.
+                throw IllegalArgumentException("Invalid percent encoding in SRT URL")
+            }
+    }
+}
