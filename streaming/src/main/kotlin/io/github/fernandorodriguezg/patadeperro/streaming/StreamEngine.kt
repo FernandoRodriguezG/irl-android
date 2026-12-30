@@ -118,8 +118,11 @@ class StreamEngine(private val context: Context) {
         stream = scope.launch {
             var problem: String? = null
             try {
-                broadcast(url, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
-                    mutableLive.value = LiveState(LiveStatus.LIVE, liveSince = System.currentTimeMillis())
+                keepLive(RECONNECT_DELAY, stop::isCompleted, ::showLost) { onLive ->
+                    broadcast(url, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
+                        onLive()
+                        showLive()
+                    }
                 }
             } catch (exception: IOException) {
                 problem = exception.message ?: "The connection failed"
@@ -131,9 +134,17 @@ class StreamEngine(private val context: Context) {
         }
     }
 
+    private fun showLive() = mutableLive.update {
+        LiveState(LiveStatus.LIVE, liveSince = it.liveSince ?: System.currentTimeMillis())
+    }
+
+    private fun showLost(exception: IOException) = mutableLive.update {
+        it.copy(status = LiveStatus.RECONNECTING, problem = exception.message)
+    }
+
     fun stopStream() {
         when (live.value.status) {
-            LiveStatus.CONNECTING -> stream?.cancel()
+            LiveStatus.CONNECTING, LiveStatus.RECONNECTING -> stream?.cancel()
             LiveStatus.LIVE -> {
                 mutableLive.update { it.copy(status = LiveStatus.STOPPING) }
                 stop.complete()
@@ -180,6 +191,7 @@ class StreamEngine(private val context: Context) {
 
     private companion object {
         val RETRY_DELAY = 2.seconds
+        val RECONNECT_DELAY = 5.seconds // As in Moblin.
     }
 }
 

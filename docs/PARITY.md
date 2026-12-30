@@ -37,7 +37,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | SRTLA bonding | `Media/Srtla/Client/`, `Media/Srtla/Common/` | Pure Kotlin logic; sockets bound with `Network.bindSocket` | P0 | L | Not started |
 | Connection priorities | `SettingsStreamSrtConnectionPriorities` | Same logic | P1 | S | Not started |
 | Adaptive bitrate (BELABOX, fast, slow, custom) | `Media/AdaptiveBitrate/` | Pure Kotlin; see the license note in `ARCHITECTURE.md` | P0 | M | Not started |
-| Reconnection and disconnect protection | `ModelStream.swift`, `ModelDisconnectProtection.swift` | Coroutines, `NetworkCallback` | P0 | M | Not started |
+| Reconnection and disconnect protection | `ModelStream.swift`, `ModelDisconnectProtection.swift` | Coroutines. Missing: `NetworkCallback` to react faster, and disconnect protection | P0 | M | In progress |
 
 ## Phase 3: chat and platforms
 
