@@ -49,6 +49,12 @@ Decided on 2026-12-28:
   the name `irl-android`. Check Google Play and the IMPI trademark register before publishing.
 - The architecture in `ARCHITECTURE.md`, including Camera2 instead of CameraX.
 
+Decided on 2026-12-30:
+
+- Pull requests are merged as soon as their checks pass. The owner tests several features together afterwards.
+- Every version of `main` is published as a signed prerelease for Obtainium. The owner has to run
+  `scripts/create-preview-key.sh` once. Until then the workflow publishes nothing.
+
 Open:
 
 - Whether to ask Moblin's author about Moblin Cloud and about compatibility.
@@ -56,6 +62,8 @@ Open:
 ## Next
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
+
+Phase 2: reconnection, then SRT. Check the BELABOX licenses before adaptive bitrate and SRTLA.
 
 ## Phone checklist
 

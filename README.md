@@ -7,8 +7,14 @@ An Android port of [Moblin](https://github.com/eerimoq/moblin), the IRL live str
 
 ## Status
 
-Phase 0: a placeholder app that builds, with no streaming features yet. See [docs/STATUS.md](docs/STATUS.md) for the current state
-and [docs/BRIEF.md](docs/BRIEF.md) for the full project brief (in Spanish).
+Early development. The app streams the camera and microphone over RTMP and RTMPS, also in the background.
+See [docs/STATUS.md](docs/STATUS.md) for the current state and what was tested, and [docs/BRIEF.md](docs/BRIEF.md) for the full project brief (in Spanish).
+
+## Preview versions
+
+Every change on `main` is published as a [prerelease](https://github.com/FernandoRodriguezG/irl-android/releases)
+for testers. To get updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium) and turn on
+"Include prereleases". These versions can be broken.
 
 ## Build
 

@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Only the workflow that publishes previews sets these. See preview.yml.
+val previewNumber = providers.environmentVariable("PREVIEW_NUMBER").orNull?.toInt()
+val previewKeystore = providers.environmentVariable("PREVIEW_KEYSTORE_FILE").orNull
+
 android {
     namespace = "io.github.fernandorodriguezg.patadeperro"
     compileSdk {
@@ -15,9 +19,20 @@ android {
         applicationId = "io.github.fernandorodriguezg.patadeperro"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = previewNumber ?: 1
+        versionName = "0.0.1" + if (previewNumber == null) "" else "-preview.$previewNumber"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (previewKeystore != null) {
+            create("preview") {
+                storeFile = file(previewKeystore)
+                storePassword = providers.environmentVariable("PREVIEW_KEYSTORE_PASSWORD").get()
+                keyAlias = "preview"
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
@@ -28,6 +43,15 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // For testers: like a release, so not debuggable, but without removing or renaming code.
+        create("preview") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            applicationIdSuffix = ".preview"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.findByName("preview") ?: signingConfigs.getByName("debug")
         }
     }
 
