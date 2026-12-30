@@ -1,7 +1,7 @@
 # Architecture
 
 Status: approved by the owner on 2026-12-28. `:app`, `:media`, `:streaming`,
-`:core:protocol`, `:protocol:rtmp` and `:protocol:mpegts` exist so far.
+`:core:protocol`, `:protocol:rtmp`, `:protocol:mpegts` and `:protocol:srt` exist so far.
 
 ## What the Moblin code shows
 

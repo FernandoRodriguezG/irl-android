@@ -59,6 +59,8 @@ jobs:
             test: RtmpChunkTest.fuzzRead
           - module: protocol:rtmp
             test: RtmpSessionTest.fuzzReceive
+          - module: protocol:srt
+            test: SrtSessionTest.fuzzReceive
           - module: core:protocol
             test: MoblinLinkTest.fuzzParse
     steps:
@@ -93,6 +95,8 @@ jobs:
         run: scripts/test-rtmp-interop.sh
       - name: Pack video as MPEG-TS and decode it with FFmpeg
         run: scripts/test-mpegts-interop.sh
+      - name: Publish to a real SRT server, also with packet loss
+        run: scripts/test-srt-interop.sh
 
   device:
     runs-on: ubuntu-latest
