@@ -34,7 +34,7 @@ First version, phase 0. Mitigations are requirements for later phases unless mar
 | T11 | Location shown or sent by mistake | Offers location widgets and RealtimeIRL | Off by default, precise location opt-in, privacy zones | 4, 7 |
 | T12 | Camera or microphone active without the user noticing | Not applicable | Permanent notification with a stop action | 1 |
 | T13 | Compromised dependency or action | Not applicable | Actions pinned by SHA, read-only token, Dependabot, CodeQL, secret scanning, Gradle checksum (configured) | 0 |
-| T14 | Fake builds of the app | Not applicable | Signing key outside the repository, published checksums and build provenance | Before the first release |
+| T14 | Fake builds of the app | Not applicable | Signing key outside the repository. Done for previews: the key is only available to `main`, and the job that has it cannot publish. Later, published checksums and build provenance | Before the first release |
 
 ## Out of scope
 
