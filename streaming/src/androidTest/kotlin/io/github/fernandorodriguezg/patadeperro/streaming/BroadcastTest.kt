@@ -32,7 +32,7 @@ class BroadcastTest {
 
     @Test
     fun streamsCameraAndMicrophone() {
-        val url = InstrumentationRegistry.getArguments().getString("rtmpUrl")
+        val url = InstrumentationRegistry.getArguments().getString("rtmpServer")?.let { "$it/h264" }
         assumeNotNull(url)
         val camera = Camera(InstrumentationRegistry.getInstrumentation().targetContext)
         val info = checkNotNull(camera.find(CameraFacing.BACK))

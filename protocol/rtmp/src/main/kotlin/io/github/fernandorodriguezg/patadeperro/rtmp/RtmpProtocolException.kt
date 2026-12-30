@@ -12,5 +12,6 @@ class RtmpRejectedException(val code: String, description: String?) :
 /** The server did not answer, or stopped taking data. */
 class RtmpTimeoutException(message: String) : IOException(message)
 
-/** The server closed the connection. */
-class RtmpClosedException : IOException("The server closed the connection")
+/** The server closed the connection. Some, such as Twitch, do only this when the stream key is wrong. */
+class RtmpClosedException :
+    IOException("The server closed the connection. If this happens at the start, check the stream key.")

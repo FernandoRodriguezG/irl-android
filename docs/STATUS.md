@@ -10,10 +10,11 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
   `scripts/test-rtmp-interop.sh`, which publishes to MediaMTX and compares every recorded frame.
 - `:media`: Camera2 to OpenGL to screen and to the video encoder, and microphone to AAC. Unit tests, and
   device tests that CI runs on emulators with Android 10 and 15.
-- `:streaming`: joins camera, microphone and RTMP. `scripts/test-device-stream.sh` streams from an emulator
-  to MediaMTX and checks the recording.
+- `:streaming`: joins camera, microphone and RTMP in `StreamEngine`, which does not depend on any screen.
+  `scripts/test-device-stream.sh` streams from an emulator to MediaMTX and checks the recordings.
 - `:app`: permissions, preview, camera switch, pinch zoom, and "Go live" with server and stream key. The
-  stream is H.264 at 720p, 30 fps and 3 Mbit/s, and ends when the user leaves the app.
+  stream is H.264 at 720p, 30 fps and 3 Mbit/s, horizontal or vertical. A foreground service
+  keeps it running when the user leaves the app or the screen is off.
 - `:core:protocol` (Moblin challenge authentication), 3 unit tests.
 
 ## Evidence
@@ -21,10 +22,11 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | What | Compiled | Tested in CI | Tested on a phone |
 |---|---|---|---|
 | `:core:protocol` | Yes | See the checks of the pull request | Not applicable |
-| `:protocol:rtmp`, RTMP | Yes | See the checks of the pull request, includes a real server | Not yet |
-| `:protocol:rtmp`, RTMPS | Yes | Only against our own test server | Not yet |
+| `:protocol:rtmp`, RTMP | Yes | See the checks of the pull request, includes a real server | Used through the app, see below |
+| `:protocol:rtmp`, RTMPS | Yes | Only against our own test server | Not recorded whether the Twitch test used it |
 | `:media` and `:app`, camera preview | Yes | See the checks of the pull request, on emulators with a simulated camera | Works on the Pixel Fold (owner, 2026-12-28) |
-| Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Live on Twitch from the Pixel Fold, with sound in sync, also after switching cameras, zooming and turning (owner, 2026-12-28). Upright with automatic rotation off, and works again after Stop. Longest test: a few minutes |
+| Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Live on Twitch from the Pixel Fold, with sound in sync, also after switching cameras, zooming and turning (owner, 2026-12-28). Upright with automatic rotation off, horizontal and vertical video, and works again after Stop. A wrong key shows an error without the key. Longest test: a few minutes |
+| Streaming with the app hidden and the screen off | Yes | See the checks of the pull request, 7 seconds each on emulators | Not yet |
 
 ## Owner decisions
 
@@ -42,14 +44,16 @@ Open:
 
 ## Next
 
-Phase 1: foreground service, so that the stream survives leaving the app. Then encrypted storage for the
-stream key and a settings screen.
+Phase 1: encrypted storage for the stream key, and a settings screen. Then `moblin://` links.
 
 ## Phone checklist
 
 Test phone: Pixel Fold (first generation), Android 17.
 
-1. Start with the phone upright and turn it sideways. The video must be horizontal and fill the picture.
-2. Turn on "Vertical video" in "Go live" and stream upright. The video must be vertical.
-3. Enter a wrong stream key. The app must show an error and must not show the key.
-4. Stream for 30 minutes. Clap near the end: sound and picture must still match. Note whether the phone gets hot.
+1. While live, go to the home screen, use another app, and come back. The stream must go on.
+2. While live, turn the screen off for a few minutes. Sound and picture must go on.
+3. While live, open another camera app and come back. The picture may stop meanwhile, but must return.
+4. Stop from the notification.
+5. While live, remove the app from the recent apps. The stream goes on until Stop in the notification.
+6. While live, fold and unfold the phone.
+7. Stream for 30 minutes. Clap near the end: sound and picture must still match. Note whether the phone gets hot.

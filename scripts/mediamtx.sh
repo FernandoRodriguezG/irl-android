@@ -1,5 +1,5 @@
 # Sourced by the test scripts. Provides start_server and stop_server for MediaMTX, a real media server, which
-# accepts rtmp://127.0.0.1:19350/h264 and /h265 and records them in $work/recordings.
+# accepts rtmp://127.0.0.1:19350/h264, /h265 and /hidden and records them in $work/recordings.
 
 MEDIAMTX_VERSION=v1.23.0
 MEDIAMTX_SHA256=cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc
@@ -40,6 +40,8 @@ authInternalUsers:
         path: h264
       - action: publish
         path: h265
+      - action: publish
+        path: hidden
 pathDefaults:
   record: true
   recordPath: $work/recordings/%path-%s-%f
