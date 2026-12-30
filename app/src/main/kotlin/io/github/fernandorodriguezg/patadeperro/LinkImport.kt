@@ -61,7 +61,7 @@ class LinkImport(
             return LinkImport(
                 name = clean(stream.name),
                 url = parseUrl(stream.url),
-                quality = VideoQuality(
+                quality = current.copy(
                     height = height ?: current.height,
                     fps = fps ?: current.fps,
                     bitrate = video?.bitrate ?: current.bitrate,

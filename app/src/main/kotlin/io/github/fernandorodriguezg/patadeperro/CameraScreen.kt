@@ -74,7 +74,7 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
         Preview(
             renderer = engine.renderer,
             modifier = Modifier.fillMaxSize().pointerInput(engine) {
-                detectTransformGestures { _, _, zoom, _ -> engine.changeZoom(zoom) }
+                detectTransformGestures { _, _, zoom, _ -> engine.adjustCamera { it.copy(zoom = it.zoom * zoom) } }
             },
         )
         Column(
@@ -82,7 +82,7 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ControlBar(engine)
-            MainButtons(app, live, zoom = state.zoom)
+            MainButtons(app, live, zoom = state.controls.zoom)
         }
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().safeDrawingPadding().padding(16.dp)) {
             LiveLabel(

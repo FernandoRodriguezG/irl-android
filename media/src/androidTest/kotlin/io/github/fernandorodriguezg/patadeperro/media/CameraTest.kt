@@ -48,7 +48,12 @@ class CameraTest {
         val controls = MutableStateFlow(CameraControls())
         val capture = launch { camera.capture(info, renderer.input, controls) }
         withTimeout(20.seconds) { waitForPicture(reader) }
-        controls.value = CameraControls(zoom = info.zoomRange.endInclusive, isTorchOn = true)
+        controls.value = CameraControls(
+            zoom = info.zoomRange.endInclusive,
+            isTorchOn = true,
+            focus = 0.5f,
+            isStabilized = true,
+        )
         withTimeout(10.seconds) {
             waitForPicture(reader)
             capture.cancelAndJoin()

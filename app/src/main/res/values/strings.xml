@@ -9,6 +9,8 @@
     <string name="zoom_level">%1$.1fx</string>
     <string name="zoom_whole">%1$dx</string>
     <string name="camera_torch">Torch</string>
+    <string name="camera_focus">Manual focus</string>
+    <string name="camera_focus_slider">Focus, from far to near</string>
     <string name="mute">Mute</string>
     <string name="muted">Muted</string>
     <string name="live_start">Go live</string>
@@ -33,6 +35,8 @@
     <string name="settings_bitrate">Video bitrate</string>
     <string name="settings_bitrate_value">%1$d Mbit/s</string>
     <string name="settings_bitrate_hint">Stay well below your upload speed and the limit of your platform.</string>
+    <string name="settings_stabilization">Stabilization</string>
+    <string name="settings_stabilization_hint">Smooths out your steps. It cuts off the edges of the picture, and has no effect on cameras without it.</string>
     <string name="settings_close">Done</string>
     <string name="link_title">Change where you stream?</string>
     <string name="link_destination">A link wants to send your next streams to:</string>

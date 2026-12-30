@@ -5,20 +5,25 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.fernandorodriguezg.patadeperro.data.VideoQuality
 
@@ -57,6 +62,16 @@ fun SettingsScreen(app: PataDePerroApplication, onClose: () -> Unit) {
                 onSelect = { app.changeQuality(quality.copy(bitrate = it)) },
             )
             Hint(R.string.settings_bitrate_hint)
+            Row(
+                modifier = Modifier.toggleable(quality.isStabilized, role = Role.Switch) {
+                    app.changeQuality(quality.copy(isStabilized = it))
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = stringResource(R.string.settings_stabilization), modifier = Modifier.weight(1f))
+                Switch(checked = quality.isStabilized, onCheckedChange = null)
+            }
+            Hint(R.string.settings_stabilization_hint)
             Button(onClick = onClose) {
                 Text(text = stringResource(R.string.settings_close))
             }

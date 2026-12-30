@@ -33,9 +33,15 @@ class MediaClockTest {
     }
 
     @Test
-    fun `never goes back`() {
+    fun `corrects backwards in small steps`() {
         val clock = AudioClock(sampleRate = 1000)
-        val first = clock.next(1, now = 10 * second, stampSamples = 0, stampTime = 10 * second)
-        assertEquals(first + 1, clock.next(1, now = 10 * second, stampSamples = 0, stampTime = 10 * second - 5_000_000))
+        // Blocks of 20 ms. From the second one on, the microphone reports that all was 50 ms earlier.
+        val times = List(10) {
+            val reported = if (it == 0) 10 * second else 10 * second - 50_000_000
+            clock.next(20, now = 10 * second, stampSamples = 0, stampTime = reported)
+        }
+        // RTMP counts in milliseconds, so blocks that are closer together would get the same time.
+        assertEquals(10_000_000, times.zipWithNext { a, b -> b - a }.min())
+        assertEquals(10 * second - 50_000_000 + 9 * 20_000_000, times.last())
     }
 }

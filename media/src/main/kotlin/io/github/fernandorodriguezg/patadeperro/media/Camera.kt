@@ -43,9 +43,15 @@ class CameraInfo internal constructor(
     /** 1 is the normal lens. Values below 1 use the wide lens. */
     val zoomRange: ClosedFloatingPointRange<Float>,
     val hasTorch: Boolean,
+    /** The nearest distance for manual focus, in 1/meters. 0 if the lens cannot be controlled. */
+    internal val nearestFocus: Float,
+    internal val stabilizationMode: Int,
     internal val fpsRange: IntRange,
     internal val sensorArea: Rect,
-)
+) {
+    val hasManualFocus: Boolean
+        get() = nearestFocus > 0f
+}
 
 /** Captures video with Camera2. */
 class Camera(context: Context) {
@@ -131,10 +137,24 @@ class Camera(context: Context) {
             facing = facing,
             size = size,
             zoomRange = characteristics.zoomRange(),
+            nearestFocus = characteristics.nearestFocus(),
+            stabilizationMode = characteristics.stabilizationMode(),
             hasTorch = characteristics[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true,
             fpsRange = chooseFpsRange(possibleFpsRanges(fpsRanges, frameDuration), fps),
             sensorArea = sensorArea,
         )
+    }
+
+    private fun CameraCharacteristics.nearestFocus(): Float {
+        val capabilities = this[CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES] ?: intArrayOf()
+        val canSetLens = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities
+        return this[CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE]?.takeIf { canSetLens } ?: 0f
+    }
+
+    /** The newer mode covers all pictures. The older one may leave out a preview, which is what we capture. */
+    private fun CameraCharacteristics.stabilizationMode(): Int {
+        val modes = this[CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES] ?: intArrayOf()
+        return modes.maxOrNull() ?: CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF
     }
 
     private fun CameraCharacteristics.zoomRange(): ClosedFloatingPointRange<Float> {
@@ -150,6 +170,12 @@ class Camera(context: Context) {
         request[CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE] = Range(info.fpsRange.first, info.fpsRange.last)
         if (controls.isTorchOn && info.hasTorch) {
             request[CaptureRequest.FLASH_MODE] = CaptureRequest.FLASH_MODE_TORCH
+        }
+        request[CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE] =
+            if (controls.isStabilized) info.stabilizationMode else CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF
+        if (controls.focus != null && info.hasManualFocus) {
+            request[CaptureRequest.CONTROL_AF_MODE] = CaptureRequest.CONTROL_AF_MODE_OFF
+            request[CaptureRequest.LENS_FOCUS_DISTANCE] = controls.focus * info.nearestFocus
         }
         val ratio = controls.zoom.coerceIn(info.zoomRange)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

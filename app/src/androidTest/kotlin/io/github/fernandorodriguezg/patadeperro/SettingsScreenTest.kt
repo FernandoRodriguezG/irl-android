@@ -14,6 +14,7 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Uses the buttons of the app, like a person. */
 class SettingsScreenTest {
@@ -37,11 +38,13 @@ class SettingsScreenTest {
         screen.onNodeWithText("720p").assertIsSelected()
         screen.onNodeWithText("1080p").performClick()
         screen.onNodeWithText("6 Mbit/s").performScrollTo().performClick()
+        screen.onNodeWithText("Stabilization").performScrollTo().performClick()
         screen.onNodeWithText("Done").performScrollTo().performClick()
 
         val settings = app.streamSettings()
         assertEquals(VideoSize(1920, 1080), settings.size)
         assertEquals(6_000_000, settings.videoBitrate)
+        assertTrue(app.engine.camera.value.controls.isStabilized)
 
         screen.onNodeWithText("Settings").performClick()
         screen.onNodeWithText("1080p").assertIsSelected()

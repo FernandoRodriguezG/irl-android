@@ -18,7 +18,7 @@ internal fun toMonotonicTime(time: Long, monotonicNow: Long, bootNow: Long): Lon
 internal class AudioClock(private val sampleRate: Int) {
     private var samples = 0L
     private var start: Long? = null
-    private var lastTime = Long.MIN_VALUE
+    private var earliest = Long.MIN_VALUE
 
     /**
      * Returns the time of the first of [count] samples that were just read, in nanoseconds.
@@ -34,8 +34,10 @@ internal class AudioClock(private val sampleRate: Int) {
         // Some devices report nonsense.
         val current = reported?.takeIf { abs(it + duration(samples) - now) < MAX_DELAY } ?: guessed
         start = current
-        // Encoders fail if time goes back.
-        return maxOf(current + duration(firstSample), lastTime + 1).also { lastTime = it }
+        // A correction must not move time back or squeeze blocks together, so spread it over several of them.
+        val time = maxOf(current + duration(firstSample), earliest)
+        earliest = time + duration(count.toLong()) / 2
+        return time
     }
 
     private fun duration(samples: Long) = samples * 1_000_000_000 / sampleRate

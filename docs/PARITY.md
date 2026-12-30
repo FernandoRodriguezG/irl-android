@@ -15,7 +15,7 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 
 | Feature | Swift source | Android equivalent | Prio | Diff | Status |
 |---|---|---|---|---|---|
-| Camera capture, lens switch, zoom, torch, focus. Missing: manual focus, custom zoom presets, stabilization | `HK/Media/Video/VideoCaptureSession.swift`, `Various/Model/ModelCamera.swift`, `ModelZoom.swift` | Camera2 | P0 | L | Phone-tested |
+| Camera capture, lens switch, zoom, torch, focus. Missing: tap to focus, custom zoom presets, choice of stabilization mode | `HK/Media/Video/VideoCaptureSession.swift`, `Various/Model/ModelCamera.swift`, `ModelZoom.swift` | Camera2 | P0 | L | Phone-tested |
 | Video pipeline and preview | `HK/Media/Video/VideoUnit.swift`, `PreviewView.swift` | OpenGL ES + `SurfaceTexture` | P0 | L | Phone-tested (preview) |
 | H.264 / H.265 encoding, ABR/CBR/VBR. Missing: a way to choose | `HK/Codec/Video/VideoEncoder.swift` | `MediaCodec` with surface input | P0 | M | H.264 CI-tested (emulator), H.265 compiled |
 | Microphone capture, mute, mic selection. Missing: selection | `HK/Media/Audio/AudioUnit.swift`, `ModelAudio.swift` | `AudioRecord`, `AudioDeviceInfo` | P0 | M | CI-tested (emulator) |
