@@ -122,14 +122,14 @@ jobs:
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           disable-animations: true
           script: |
-            ./gradlew :media:connectedDebugAndroidTest
+            ./gradlew :media:connectedDebugAndroidTest :data:connectedDebugAndroidTest --continue
             scripts/test-device-stream.sh
       - name: Check that every test class ran
         run: |
           # Gradle also succeeds when it finds no tests.
-          results=$(find app media streaming -path '*/androidTest-results/*' -name 'TEST-*.xml' -exec cat {} +)
+          results=$(find app data media streaming -path '*/androidTest-results/*' -name 'TEST-*.xml' -exec cat {} +)
           grep -oE '<test(suite|case) [^>]*' <<< "$results"
-          for test in VideoRendererTest CameraTest CameraScreenTest BroadcastTest StreamServiceTest; do
+          for test in VideoRendererTest CameraTest CameraScreenTest BroadcastTest StreamServiceTest SettingsStoreTest; do
             grep -qE "<testcase [^>]*classname=\"[^\"]*\.$test\"" <<< "$results"
           done
           ! grep -q '<skipped' <<< "$results"
