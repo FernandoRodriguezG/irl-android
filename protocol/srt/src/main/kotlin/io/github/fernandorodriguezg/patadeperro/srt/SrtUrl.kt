@@ -9,8 +9,12 @@ import java.net.URLDecoder
  * Parsed by hand, because `java.net.URI` rejects characters that real stream ids contain.
  */
 class SrtUrl private constructor(val host: String, val port: Int, val streamId: String?, val latencyMs: Int) {
+    /** The address without the stream id. */
+    val server: String
+        get() = "srt://${if (':' in host) "[$host]" else host}:$port?latency=$latencyMs"
+
     /** Never shows the stream id, so it is safe in logs. */
-    override fun toString(): String = "srt://$host:$port?streamid=<redacted>"
+    override fun toString(): String = "$server&streamid=<redacted>"
 
     companion object {
         internal const val DEFAULT_LATENCY_MS = 3000 // As in Moblin.

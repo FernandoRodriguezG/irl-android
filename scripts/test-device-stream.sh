@@ -9,7 +9,8 @@ start_server
 
 # The emulator reaches this computer at 10.0.2.2.
 (cd "$root" && ./gradlew :streaming:connectedDebugAndroidTest :app:connectedDebugAndroidTest --continue --console=plain \
-  -Pandroid.testInstrumentationRunnerArguments.rtmpServer=rtmp://10.0.2.2:19350 "$@") \
+  -Pandroid.testInstrumentationRunnerArguments.rtmpServer=rtmp://10.0.2.2:19350 \
+  -Pandroid.testInstrumentationRunnerArguments.srtServer=srt://10.0.2.2:18890 "$@") \
   || { cat "$work/server.log"; exit 1; }
 stop_server
 
@@ -50,6 +51,7 @@ PY
 }
 
 check_recording "$work"/recordings/h264-*.mp4 8 13
+check_recording "$work"/recordings/srt-*.mp4 8 13
 check_recording "$work"/recordings/hidden-*.mp4 18 45
 # The test cuts the connection once, so there must be exactly two recordings.
 recordings=("$work"/recordings/reconnect-*.mp4)

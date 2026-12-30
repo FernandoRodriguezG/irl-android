@@ -37,14 +37,16 @@ fun LiveDialog(form: LiveForm, onStart: () -> Unit, onForget: () -> Unit, onDism
                 OutlinedTextField(
                     state = form.server,
                     label = { Text(text = stringResource(R.string.live_server)) },
-                    placeholder = { Text(text = "rtmps://") },
+                    placeholder = { Text(text = "rtmps:// srt://") },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
                 )
                 // Hides the key on the screen, and tells the keyboard not to remember it.
                 OutlinedSecureTextField(
                     state = form.key,
-                    label = { Text(text = stringResource(R.string.live_key)) },
+                    label = {
+                        Text(text = stringResource(if (form.isSrt) R.string.live_stream_id else R.string.live_key))
+                    },
                 )
                 TextButton(onClick = onForget) {
                     Text(text = stringResource(R.string.live_forget))

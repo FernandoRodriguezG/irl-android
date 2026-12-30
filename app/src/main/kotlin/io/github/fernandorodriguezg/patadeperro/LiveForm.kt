@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.fernandorodriguezg.patadeperro.data.StreamTarget
+import io.github.fernandorodriguezg.patadeperro.streaming.StreamAddress
 
 /** What the user fills in to go live. */
 @Stable
@@ -16,10 +17,14 @@ class LiveForm {
     var isPortrait by mutableStateOf(false)
 
     val isComplete: Boolean
-        get() = server.text.isNotBlank() && key.text.isNotBlank()
+        get() = server.text.isNotBlank() && (isSrt || key.text.isNotBlank())
+
+    /** Its key is the stream id, which some servers do not need. */
+    val isSrt: Boolean
+        get() = StreamAddress.isSrt(server.text.toString())
 
     val isUnencrypted: Boolean
-        get() = server.text.trim().startsWith("rtmp://", ignoreCase = true)
+        get() = isSrt || server.text.trim().startsWith("rtmp://", ignoreCase = true)
 
     fun fill(target: StreamTarget) {
         server.setTextAndPlaceCursorAtEnd(target.server)
@@ -30,5 +35,17 @@ class LiveForm {
     fun toTarget() = StreamTarget(server.text.trim().toString(), key.text.trim().toString(), isPortrait)
 
     /** The full address. It holds the stream key, so never show or log it. */
-    fun address(): String = "${server.text.trim().trimEnd('/')}/${key.text.trim()}"
+    fun address(): String = StreamAddress.join(server.text.toString(), key.text.toString())
+
+    /** SRT addresses are often copied with the stream id inside. Moves it to the field that hides it. */
+    fun hideStreamId() {
+        if (isSrt && key.text.isBlank()) {
+            val address = try {
+                StreamAddress.parse(address())
+            } catch (@Suppress("SwallowedException") exception: IllegalArgumentException) {
+                return // Going live shows the problem.
+            }
+            fill(StreamTarget(address.server, address.key, isPortrait))
+        }
+    }
 }

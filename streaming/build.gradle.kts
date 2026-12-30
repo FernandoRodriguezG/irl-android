@@ -24,6 +24,8 @@ android {
 dependencies {
     api(project(":media"))
     api(project(":protocol:rtmp"))
+    api(project(":protocol:srt"))
+    implementation(project(":protocol:mpegts"))
     implementation(libs.androidx.annotation)
     implementation(libs.kotlinx.coroutines.android) // For the main thread.
     testImplementation(kotlin("test-junit"))

@@ -6,9 +6,9 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 
 - Moblin analyzed at `31ec941`: `PARITY.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `THREAT_MODEL.md`.
 - `scripts/setup-android-sdk.sh` installs the SDK in about 20 seconds in a cloud session.
-- `:protocol:mpegts`: packs H.264 or H.265 and AAC for SRT. The app does not use it yet.
+- `:protocol:mpegts`: packs H.264 or H.265 and AAC for SRT.
   `scripts/test-mpegts-interop.sh` decodes its output with FFmpeg and compares every frame.
-- `:protocol:srt`: sends data over SRT and resends lost packets. No encryption yet. The app does not use it yet.
+- `:protocol:srt`: sends data over SRT and resends lost packets. No encryption yet.
   Unit tests, a fuzz target, and `scripts/test-srt-interop.sh`, which publishes to MediaMTX, also while
   losing 10% of the packets, and compares every recorded frame.
 - `:protocol:rtmp`: publishes H.264 or H.265 with AAC over RTMP and RTMPS. Unit tests, 3 fuzz targets, and
@@ -43,6 +43,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | Encrypted settings | Yes | See the checks of the pull request, with the Keystore of the emulators, without the "Go live" screen | Not yet |
 | Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | Not yet |
 | Reconnection | Yes | See the checks of the pull request: the connection is cut on emulators, and both recordings are checked | Not yet |
+| SRT from the app | Yes | See the checks of the pull request, streams to a real server on emulators | Not yet |
 | `moblin://` links | Yes | See the checks of the pull request, opened through Android on emulators | Not yet |
 | Zoom buttons and mute | Yes | See the checks of the pull request: the buttons, and that a muted recording is silent | Not yet |
 | Torch, manual focus, stabilization | Yes | Only that the camera accepts them | Not yet |
@@ -71,7 +72,8 @@ Open:
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
 
-Phase 2: SRT in the app: `srt://` addresses in "Go live" and in `moblin://` links. Check the BELABOX licenses before adaptive bitrate and SRTLA.
+Phase 2: SRT encryption and statistics. Check the BELABOX licenses before adaptive bitrate and SRTLA. Without
+adaptive bitrate, SRT loses packets when the network is slower than the chosen bitrate.
 
 ## Phone checklist
 
@@ -91,4 +93,7 @@ Test phone: Pixel Fold (first generation), Android 17.
 11. Turn on "Stabilization" in Settings and walk while streaming, also at 60 fps. Sound and picture must match.
 12. While live, turn on airplane mode for 20 seconds. The stream must come back by itself. Also change from
     Wi-Fi to mobile data.
-13. Stream for one hour over `rtmps://` in the background. Clap near the end: sound and picture must still match. Note whether the phone gets hot.
+13. Stream for one hour over `rtmps://` in the background. Clap near the end: sound and picture must still
+    match. Note whether the phone gets hot.
+14. Stream to an SRT server, for example OBS with a media source `srt://0.0.0.0:5000?mode=listener`. Stopping
+    takes about 3 seconds.

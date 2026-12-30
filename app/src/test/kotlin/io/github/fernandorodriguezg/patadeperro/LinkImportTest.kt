@@ -19,8 +19,8 @@ class LinkImportTest {
         )
         assertEquals("b", link.name)
         assertEquals("live.example.com:443", link.host)
-        assertEquals("rtmps://live.example.com/app", link.url.connectUrl)
-        assertEquals("k?x=1/2", link.url.streamKey)
+        assertEquals("rtmps://live.example.com/app", link.address.server)
+        assertEquals("k?x=1/2", link.address.key)
         assertEquals(VideoQuality(1080, 30, 4_500_000, isStabilized = true), link.quality)
         val ignored = setOf(IgnoredSetting.OTHER_STREAMS, IgnoredSetting.FPS, IgnoredSetting.REMOTE_CONTROL)
         assertEquals(ignored, link.ignored)
@@ -32,13 +32,21 @@ class LinkImportTest {
     }
 
     @Test
+    fun `takes SRT addresses`() {
+        val link = parse("""{"streams":[{"name":"a","url":"srt://h:5000?streamid=id","srt":{"latency":2000}}]}""")
+        assertEquals("h:5000", link.host)
+        assertEquals("srt://h:5000?latency=3000" to "id", link.address.server to link.address.key)
+        assertEquals(setOf(IgnoredSetting.SRT), link.ignored)
+    }
+
+    @Test
     fun `rejects addresses that could deceive the user`() {
         val addresses = listOf(
             "rtmps://live.twitch.tv@evil.example/app/secret", // Goes to evil.example.
             "rtmps://live.twitch.tv\u202e/app/secret", // Changes the reading direction.
             "rtmps://live.tw\u0456tch.tv/app/secret", // Has a Cyrillic letter.
             "rtmps://live.twitch.tv/\u200bapp/secret", // Has an invisible character.
-            "srt://h:5000?streamid=secret", "https://h/a/secret", "rtmp://h", "",
+            "srtla://h:5000?streamid=secret", "srt://h?streamid=secret", "https://h/a/secret", "rtmp://h", "",
         )
         for (address in addresses) {
             val exception = assertFailsWith<MoblinLinkException>(address) { parse(stream(address)) }
