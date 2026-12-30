@@ -13,6 +13,7 @@
     <string name="live_server">Server</string>
     <string name="live_key">Stream key</string>
     <string name="live_portrait">Vertical video</string>
+    <string name="live_forget">Delete server and key</string>
     <string name="live_unencrypted">This server is not encrypted. Others on the network could see your stream key. Use rtmps:// if your platform offers it.</string>
     <string name="live_connecting">Connecting…</string>
     <string name="live_stopping">Stopping…</string>

@@ -43,6 +43,7 @@ android {
 
 dependencies {
     implementation(project(":core:protocol"))
+    implementation(project(":data"))
     implementation(project(":media"))
     implementation(project(":streaming"))
     implementation(platform(libs.androidx.compose.bom))

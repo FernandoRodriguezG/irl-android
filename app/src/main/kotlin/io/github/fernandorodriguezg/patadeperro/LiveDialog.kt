@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 
 /** Asks where to stream, with the same two fields as OBS and the streaming sites. */
 @Composable
-fun LiveDialog(form: LiveForm, onStart: () -> Unit, onDismiss: () -> Unit) {
+fun LiveDialog(form: LiveForm, onStart: () -> Unit, onForget: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.live_start)) },
@@ -46,6 +46,9 @@ fun LiveDialog(form: LiveForm, onStart: () -> Unit, onDismiss: () -> Unit) {
                     state = form.key,
                     label = { Text(text = stringResource(R.string.live_key)) },
                 )
+                TextButton(onClick = onForget) {
+                    Text(text = stringResource(R.string.live_forget))
+                }
                 Row(
                     modifier = Modifier.toggleable(form.isPortrait, role = Role.Switch) { form.isPortrait = it },
                     verticalAlignment = Alignment.CenterVertically,

@@ -113,12 +113,14 @@ private fun LiveButton(app: PataDePerroApplication, live: LiveState) {
             form = app.form,
             onStart = {
                 isAsking = false
+                app.saveForm()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     start()
                 }
             },
+            onForget = app::forgetStream,
             onDismiss = { isAsking = false },
         )
     }
