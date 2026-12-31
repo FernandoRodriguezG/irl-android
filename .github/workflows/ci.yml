@@ -139,7 +139,7 @@ jobs:
           # Gradle also succeeds when it finds no tests.
           results=$(find app data media streaming -path '*/androidTest-results/*' -name 'TEST-*.xml' -exec cat {} +)
           grep -oE '<test(suite|case) [^>]*' <<< "$results"
-          for test in VideoRendererTest CameraTest CameraScreenTest BroadcastTest ReconnectTest StreamServiceTest SettingsStoreTest SettingsScreenTest LinkDialogTest ControlBarTest; do
+          for test in VideoRendererTest CameraTest EncodersTest CameraScreenTest BroadcastTest ReconnectTest StreamServiceTest SettingsStoreTest SettingsScreenTest LinkDialogTest ControlBarTest; do
             grep -qE "<testcase [^>]*classname=\"[^\"]*\.$test\"" <<< "$results"
           done
           ! grep -q '<skipped' <<< "$results"

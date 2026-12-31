@@ -22,6 +22,7 @@ android {
 }
 
 dependencies {
+    api(project(":core:protocol"))
     api(project(":media"))
     api(project(":protocol:rtmp"))
     api(project(":protocol:srt"))

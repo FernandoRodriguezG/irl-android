@@ -13,6 +13,7 @@ data class VideoQuality(
     val fps: Int = 30,
     val bitrate: Int = 3_000_000,
     val isStabilized: Boolean = false,
+    val adaptiveBitrate: AdaptiveBitrateMode = AdaptiveBitrateMode.FAST,
 ) {
     /** What the user can choose. */
     companion object {
@@ -21,6 +22,9 @@ data class VideoQuality(
         val BITRATES = listOf(9, 7, 6, 5, 4, 3, 2, 1).map { it * 1_000_000 }
     }
 }
+
+/** How the bitrate follows the network. The names are saved, so do not change them. */
+enum class AdaptiveBitrateMode { OFF, SLOW, FAST }
 
 /** Where to stream, as the user typed it. */
 @Serializable

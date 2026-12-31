@@ -6,18 +6,20 @@ import androidx.annotation.RequiresPermission
 import io.github.fernandorodriguezg.patadeperro.media.AUDIO_SAMPLE_RATE
 import io.github.fernandorodriguezg.patadeperro.media.VideoEncoderSettings
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
-import io.github.fernandorodriguezg.patadeperro.media.VideoSize
 import io.github.fernandorodriguezg.patadeperro.media.encodeMicrophone
 import io.github.fernandorodriguezg.patadeperro.media.encodeVideo
+import io.github.fernandorodriguezg.patadeperro.protocol.AdaptiveBitrate
 import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpClient
 import io.github.fernandorodriguezg.patadeperro.rtmp.RtmpMetadata
 import io.github.fernandorodriguezg.patadeperro.rtmp.VideoCodec
 import io.github.fernandorodriguezg.patadeperro.srt.SrtClient
+import io.github.fernandorodriguezg.patadeperro.srt.SrtStats
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Streams what [renderer] draws, with the microphone, until `controls.stop` completes. The shape of the video cannot
@@ -34,20 +36,19 @@ suspend fun broadcast(
     controls: StreamControls,
     onLive: () -> Unit = {},
 ) = coroutineScope {
-    val size = if (settings.isPortrait) settings.size.rotated() else settings.size
     when (address) {
         is StreamAddress.Rtmp -> {
             val metadata = RtmpMetadata(
                 videoCodec = settings.codec,
-                width = size.width,
-                height = size.height,
+                width = settings.outputSize.width,
+                height = settings.outputSize.height,
                 fps = settings.fps.toDouble(),
                 videoBitrate = settings.videoBitrate,
                 audioBitrate = settings.audioBitrate,
                 audioSampleRate = AUDIO_SAMPLE_RATE,
             )
             val packager = StreamPackager(FlvFormat(settings.codec))
-            val live = encodeWhenLive(packager, size, settings, renderer, controls)
+            val live = encodeWhenLive(packager, settings, renderer, controls)
             RtmpClient().publish(address.url, metadata, packager.output) {
                 onLive()
                 live.complete(Unit)
@@ -55,8 +56,17 @@ suspend fun broadcast(
         }
         is StreamAddress.Srt -> {
             val packager = StreamPackager(MpegTsFormat(settings.codec))
-            val live = encodeWhenLive(packager, size, settings, renderer, controls)
-            SrtClient().publish(address.url, packager.output) {
+            val adaptive = settings.adaptiveBitrate?.let { AdaptiveBitrate(settings.videoBitrate, it) }
+            val bitrate = AtomicInteger(adaptive?.bitrate ?: settings.videoBitrate)
+            val live = encodeWhenLive(packager, settings, renderer, controls, bitrate::get)
+            val onStats = { stats: SrtStats ->
+                adaptive?.let {
+                    it.update(stats.roundTripMs, stats.packetsInFlight, stats.bitrate)
+                    bitrate.set(it.bitrate)
+                }
+                controls.onStats(LiveStats(stats.bitrate, stats.roundTripMs))
+            }
+            SrtClient().publish(address.url, packager.output, onStats) {
                 onLive()
                 live.complete(Unit)
             }
@@ -69,20 +79,20 @@ suspend fun broadcast(
 @RequiresPermission(Manifest.permission.RECORD_AUDIO)
 private fun CoroutineScope.encodeWhenLive(
     packager: StreamPackager<*>,
-    size: VideoSize,
     settings: StreamSettings,
     renderer: VideoRenderer,
     controls: StreamControls,
+    bitrate: () -> Int = settings::videoBitrate,
 ): CompletableDeferred<Unit> {
     val mimeType = when (settings.codec) {
         VideoCodec.H264 -> MediaFormat.MIMETYPE_VIDEO_AVC
         VideoCodec.H265 -> MediaFormat.MIMETYPE_VIDEO_HEVC
     }
-    val video = VideoEncoderSettings(mimeType, size, settings.fps, settings.videoBitrate)
+    val video = VideoEncoderSettings(mimeType, settings.outputSize, settings.fps, settings.videoBitrate)
     val live = CompletableDeferred<Unit>()
     launch {
         live.await()
-        launch { encodeVideo(renderer, video, packager::addVideo) }
+        launch { encodeVideo(renderer, video, bitrate, packager::addVideo) }
         launch { encodeMicrophone(settings.audioBitrate, controls.isMuted, packager::addAudio) }
     }
     launch {

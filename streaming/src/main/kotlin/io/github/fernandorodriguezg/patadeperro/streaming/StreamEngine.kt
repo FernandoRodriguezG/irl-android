@@ -51,6 +51,10 @@ class StreamEngine(private val context: Context) {
     val live: StateFlow<LiveState> = mutableLive.asStateFlow()
     private val mutableIsMuted = MutableStateFlow(false)
     val isMuted: StateFlow<Boolean> = mutableIsMuted.asStateFlow()
+    private val mutableStats = MutableStateFlow<LiveStats?>(null)
+
+    /** Null while not live, and for protocols that do not know it. */
+    val stats: StateFlow<LiveStats?> = mutableStats.asStateFlow()
     private var stream: Job? = null
     private var stop = Job()
 
@@ -116,9 +120,10 @@ class StreamEngine(private val context: Context) {
         stop = Job()
         stream = scope.launch {
             var problem: String? = null
+            val controls = StreamControls(stop, mutableIsMuted::value) { mutableStats.value = it }
             try {
                 keepLive(RECONNECT_DELAY, stop::isCompleted, ::showLost) { onLive ->
-                    broadcast(address, settings, renderer, StreamControls(stop, mutableIsMuted::value)) {
+                    broadcast(address, settings, renderer, controls) {
                         onLive()
                         showLive()
                     }
@@ -128,6 +133,7 @@ class StreamEngine(private val context: Context) {
             } catch (exception: EncoderException) {
                 problem = exception.message
             } finally {
+                mutableStats.value = null
                 mutableLive.value = LiveState(problem = problem)
             }
         }
@@ -137,8 +143,9 @@ class StreamEngine(private val context: Context) {
         LiveState(LiveStatus.LIVE, liveSince = it.liveSince ?: System.currentTimeMillis())
     }
 
-    private fun showLost(exception: IOException) = mutableLive.update {
-        it.copy(status = LiveStatus.RECONNECTING, problem = exception.message)
+    private fun showLost(exception: IOException) {
+        mutableStats.value = null
+        mutableLive.update { it.copy(status = LiveStatus.RECONNECTING, problem = exception.message) }
     }
 
     fun stopStream() {

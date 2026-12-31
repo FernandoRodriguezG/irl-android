@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
 import io.github.fernandorodriguezg.patadeperro.streaming.LiveState
+import io.github.fernandorodriguezg.patadeperro.streaming.LiveStats
 import io.github.fernandorodriguezg.patadeperro.streaming.LiveStatus
 
 @RequiresPermission(allOf = [Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO])
@@ -87,6 +88,7 @@ fun CameraScreen(app: PataDePerroApplication = LocalContext.current.app) {
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().safeDrawingPadding().padding(16.dp)) {
             LiveLabel(
                 live = live,
+                stats = engine.stats.collectAsStateWithLifecycle().value,
                 cameraProblem = state.problem,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
@@ -150,12 +152,14 @@ private fun LiveButton(app: PataDePerroApplication, live: LiveState) {
 }
 
 @Composable
-private fun LiveLabel(live: LiveState, cameraProblem: String?, modifier: Modifier) {
+private fun LiveLabel(live: LiveState, stats: LiveStats?, cameraProblem: String?, modifier: Modifier) {
     val text = when (live.status) {
         LiveStatus.OFF -> live.problem
         LiveStatus.CONNECTING -> stringResource(R.string.live_connecting)
         LiveStatus.RECONNECTING -> stringResource(R.string.live_reconnecting)
-        LiveStatus.LIVE -> cameraProblem ?: stringResource(R.string.live_on)
+        LiveStatus.LIVE -> cameraProblem
+            ?: stats?.let { stringResource(R.string.live_on_stats, it.bitrate / 1e6, it.roundTripMs.toInt()) }
+            ?: stringResource(R.string.live_on)
         LiveStatus.STOPPING -> stringResource(R.string.live_stopping)
     }
     if (text != null) {

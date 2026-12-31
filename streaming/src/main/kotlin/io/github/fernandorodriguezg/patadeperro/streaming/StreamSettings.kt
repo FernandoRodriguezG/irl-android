@@ -1,6 +1,7 @@
 package io.github.fernandorodriguezg.patadeperro.streaming
 
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
+import io.github.fernandorodriguezg.patadeperro.protocol.AdaptiveBitrate
 import io.github.fernandorodriguezg.patadeperro.rtmp.VideoCodec
 
 data class StreamSettings(
@@ -11,5 +12,10 @@ data class StreamSettings(
     val isPortrait: Boolean = false,
     val fps: Int = 30,
     val videoBitrate: Int = 3_000_000,
+    /** Lowers the bitrate when the network is slow. Only for SRT. */
+    val adaptiveBitrate: AdaptiveBitrate.Speed? = null,
     val audioBitrate: Int = 128_000,
-)
+) {
+    internal val outputSize: VideoSize
+        get() = if (isPortrait) size.rotated() else size
+}

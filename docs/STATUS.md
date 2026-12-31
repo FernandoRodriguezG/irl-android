@@ -10,7 +10,8 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
   `scripts/test-mpegts-interop.sh` decodes its output with FFmpeg and compares every frame.
 - `:protocol:srt`: sends data over SRT and resends lost packets. Encrypts with a passphrase.
   Unit tests, a fuzz target, and `scripts/test-srt-interop.sh`, which publishes to MediaMTX, also while
-  losing 10% of the packets, and compares every recorded frame.
+  losing 10% of the packets, and compares every recorded frame. It also checks that the bitrate follows a
+  network that gets slower and faster.
 - `:protocol:rtmp`: publishes H.264 or H.265 with AAC over RTMP and RTMPS. Unit tests, 3 fuzz targets, and
   `scripts/test-rtmp-interop.sh`, which publishes to MediaMTX and compares every recorded frame.
 - `:media`: Camera2 to OpenGL to screen and to the video encoder, and microphone to AAC. Unit tests, and
@@ -24,6 +25,8 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
   keeps it running when the user leaves the app or the screen is off.
 - Reconnection: after a lost connection the stream tries again every 5 seconds until the user stops it. A first
   connection that fails shows the error instead.
+- Adaptive bitrate for SRT, "fast" or "slow", ported from Moblin. The screen shows what is really sent and the
+  round trip time.
 - `:data`: remembers server, stream key, orientation and video quality in a file encrypted with a key from Android Keystore.
   A damaged file or a lost key means starting over with empty settings.
 - `:core:protocol`: Moblin challenge authentication, and `moblin://` links with unit tests and a fuzz target.
@@ -44,6 +47,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | 1080p at 60 fps arrives as chosen (owner, 2026-12-31) |
 | Reconnection | Yes | See the checks of the pull request: the connection is cut on emulators, and both recordings are checked | Comes back after turning mobile data off and on (owner, 2026-12-31). Not recorded: changing from Wi-Fi to mobile data |
 | SRT from the app | Yes | See the checks of the pull request, streams to a real server on emulators, encrypted | Not yet |
+| Adaptive bitrate | Yes | See the checks of the pull request: the algorithm over a slowed down connection to a real server, and that the encoder of the emulators obeys. Not both together | Not yet |
 | `moblin://` links | Yes | See the checks of the pull request, opened through Android on emulators | Not yet |
 | Zoom buttons and mute | Yes | See the checks of the pull request: the buttons, and that a muted recording is silent | Not yet |
 | Torch | Yes | Only that the camera accepts it | Works on the Pixel Fold (owner, 2026-12-31) |
@@ -73,9 +77,8 @@ Open:
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
 
-Phase 2: SRT statistics and adaptive bitrate, starting from Moblin's "fast" and "slow" algorithms and not from the
-BELABOX one, see the licenses in `ARCHITECTURE.md`. Then SRTLA. Without
-adaptive bitrate, SRT loses packets when the network is slower than the chosen bitrate.
+Phase 2: SRTLA. First ask Moblin's author where its client comes from, see the licenses in `ARCHITECTURE.md`.
+RTMP has no adaptive bitrate yet. There a slow network drops video until the next key frame.
 
 ## Phone checklist
 
@@ -99,3 +102,5 @@ Test phone: Pixel Fold (first generation), Android 17.
     match. Note whether the phone gets hot.
 14. Stream to an SRT server, for example OBS with a media source `srt://0.0.0.0:5000?mode=listener`. Stopping
     takes about 3 seconds. Try it with a passphrase too.
+15. Stream over SRT with adaptive bitrate from a place with bad mobile coverage. The number next to "LIVE" must
+    go down and come back, without long freezes.
