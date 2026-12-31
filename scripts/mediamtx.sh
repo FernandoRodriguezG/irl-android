@@ -52,6 +52,8 @@ authInternalUsers:
       - action: publish
         path: srt
       - action: publish
+        path: slow
+      - action: publish
         path: encrypted
       - action: publish
         path: encrypted256

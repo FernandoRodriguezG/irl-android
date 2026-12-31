@@ -17,6 +17,10 @@ internal class SendBuffer {
     val isEmpty: Boolean
         get() = waiting.isEmpty() && inFlight.isEmpty()
 
+    /** How many packets the server has not confirmed. */
+    val size: Int
+        get() = waiting.size + inFlight.size
+
     /** How many packets could be sent now. */
     val pending: Int
         get() = waiting.size + lost.size

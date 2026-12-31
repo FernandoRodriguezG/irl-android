@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.fernandorodriguezg.patadeperro.data.AdaptiveBitrateMode
 import io.github.fernandorodriguezg.patadeperro.data.VideoQuality
 
 /** Changes apply to the next stream. */
@@ -62,6 +63,7 @@ fun SettingsScreen(app: PataDePerroApplication, onClose: () -> Unit) {
                 onSelect = { app.changeQuality(quality.copy(bitrate = it)) },
             )
             Hint(R.string.settings_bitrate_hint)
+            AdaptiveBitrateChoice(quality, app::changeQuality)
             Row(
                 modifier = Modifier.toggleable(quality.isStabilized, role = Role.Switch) {
                     app.changeQuality(quality.copy(isStabilized = it))
@@ -79,14 +81,29 @@ fun SettingsScreen(app: PataDePerroApplication, onClose: () -> Unit) {
     }
 }
 
+@Composable
+private fun AdaptiveBitrateChoice(quality: VideoQuality, onChange: (VideoQuality) -> Unit) {
+    Choice(
+        title = stringResource(R.string.settings_adaptive),
+        options = mapOf(
+            AdaptiveBitrateMode.OFF to stringResource(R.string.settings_adaptive_off),
+            AdaptiveBitrateMode.SLOW to stringResource(R.string.settings_adaptive_slow),
+            AdaptiveBitrateMode.FAST to stringResource(R.string.settings_adaptive_fast),
+        ),
+        selected = quality.adaptiveBitrate,
+        onSelect = { onChange(quality.copy(adaptiveBitrate = it)) },
+    )
+    Hint(R.string.settings_adaptive_hint)
+}
+
 /** [options] are the values with their labels. */
 @Composable
-private fun Choice(
+private fun <T> Choice(
     title: String,
-    options: Map<Int, String>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    isEnabled: (Int) -> Boolean = { true },
+    options: Map<T, String>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    isEnabled: (T) -> Boolean = { true },
 ) {
     Column {
         Text(text = title, style = MaterialTheme.typography.titleMedium)

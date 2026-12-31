@@ -16,7 +16,7 @@ run_test() {
 run_test :protocol:mpegts:test '*MpegTsInteropTest' "$@"
 start_server
 run_test :protocol:srt:test '*SrtInteropTest' "$@"
-grep -o 'Lost [0-9]* packets' "$work/gradle.log"
+grep -oE 'Lost [0-9]* packets|Adaptive bitrate: .*' "$work/gradle.log"
 sleep 1 # The server holds packets back for the latency.
 stop_server
 

@@ -22,6 +22,7 @@ kotlin {
 dependencies {
     api(libs.kotlinx.coroutines.core)
     testImplementation(kotlin("test"))
+    testImplementation(project(":core:protocol"))
     testImplementation(libs.jazzer.junit)
 }
 

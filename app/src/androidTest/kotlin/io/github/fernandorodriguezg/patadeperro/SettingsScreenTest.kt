@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import io.github.fernandorodriguezg.patadeperro.data.VideoQuality
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
+import io.github.fernandorodriguezg.patadeperro.protocol.AdaptiveBitrate
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -38,12 +39,14 @@ class SettingsScreenTest {
         screen.onNodeWithText("720p").assertIsSelected()
         screen.onNodeWithText("1080p").performClick()
         screen.onNodeWithText("6 Mbit/s").performScrollTo().performClick()
+        screen.onNodeWithText("Slow").performScrollTo().performClick()
         screen.onNodeWithText("Stabilization").performScrollTo().performClick()
         screen.onNodeWithText("Done").performScrollTo().performClick()
 
         val settings = app.streamSettings()
         assertEquals(VideoSize(1920, 1080), settings.size)
         assertEquals(6_000_000, settings.videoBitrate)
+        assertEquals(AdaptiveBitrate.Speed.SLOW, settings.adaptiveBitrate)
         assertTrue(app.engine.camera.value.controls.isStabilized)
 
         screen.onNodeWithText("Settings").performClick()

@@ -50,6 +50,16 @@ internal class SrtSession(
     val isFlushed: Boolean
         get() = buffer.isEmpty
 
+    val unconfirmed: Int
+        get() = buffer.size
+
+    val roundTripMs: Double
+        get() = roundTripUs / 1000.0
+
+    /** Everything that was sent, also repeated packets. */
+    var sentBytes = 0L
+        private set
+
     fun start(nowUs: Long) {
         startUs = nowUs
         sendHandshake(nowUs)
@@ -207,6 +217,7 @@ internal class SrtSession(
 
     private fun emit(packet: ByteArray, nowUs: Long) {
         lastSentUs = nowUs
+        sentBytes += packet.size
         output(packet)
     }
 

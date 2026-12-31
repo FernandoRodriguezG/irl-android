@@ -50,7 +50,7 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 | Picture and sound use the clock of `System.nanoTime()` | They only stay together with one clock. Camera times are converted if needed, and audio times follow what the microphone reports |
 | The preview follows the screen, the stream follows the motion sensor | With automatic rotation off the screen does not turn, and viewers would see the picture sideways |
 | Video is horizontal unless the user asks for vertical | As in Moblin. Taking the shape from how the phone was held at the start left a tiny picture after turning it |
-| A slow network drops video until the next key frame | Later frames depend on the dropped ones. Adaptive bitrate comes in phase 2 |
+| A slow network drops video until the next key frame | Later frames depend on the dropped ones. Adaptive bitrate makes this rare, so far only for SRT |
 | Emulator tests in CI | They prove that Camera2 and OpenGL work together. They say nothing about real sensors, lenses or speed |
 | Jazzer for fuzzing | Guided by coverage and runs as a JUnit test, so saved crashes become regression tests |
 

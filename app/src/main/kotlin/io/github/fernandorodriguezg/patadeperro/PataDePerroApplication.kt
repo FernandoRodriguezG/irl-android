@@ -8,11 +8,13 @@ import androidx.annotation.RequiresPermission
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.fernandorodriguezg.patadeperro.data.AdaptiveBitrateMode
 import io.github.fernandorodriguezg.patadeperro.data.Settings
 import io.github.fernandorodriguezg.patadeperro.data.SettingsStore
 import io.github.fernandorodriguezg.patadeperro.data.StreamTarget
 import io.github.fernandorodriguezg.patadeperro.data.VideoQuality
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
+import io.github.fernandorodriguezg.patadeperro.protocol.AdaptiveBitrate
 import io.github.fernandorodriguezg.patadeperro.protocol.MoblinLinkException
 import io.github.fernandorodriguezg.patadeperro.streaming.LiveStatus
 import io.github.fernandorodriguezg.patadeperro.streaming.StreamEngine
@@ -101,6 +103,11 @@ class PataDePerroApplication : Application() {
         isPortrait = form.isPortrait,
         fps = quality.fps,
         videoBitrate = quality.bitrate,
+        adaptiveBitrate = when (quality.adaptiveBitrate) {
+            AdaptiveBitrateMode.OFF -> null
+            AdaptiveBitrateMode.SLOW -> AdaptiveBitrate.Speed.SLOW
+            AdaptiveBitrateMode.FAST -> AdaptiveBitrate.Speed.FAST
+        },
     )
 
     private fun save(change: (Settings) -> Settings) {

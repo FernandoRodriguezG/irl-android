@@ -9,7 +9,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
  * cannot show anything before one.
  *
  * If the network is too slow, frames pile up until [capacity]. Then it drops video until the next key frame,
- * which the viewer sees as a short freeze. Adaptive bitrate will make this rare.
+ * which the viewer sees as a short freeze. SRT avoids this with adaptive bitrate.
  */
 internal class StreamPackager<T : Any>(private val format: StreamFormat<T>, capacity: Int = 300) {
     private val channel = Channel<T>(capacity)

@@ -10,6 +10,7 @@ import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCodecInfo.EncoderCapabilities
 import android.media.MediaFormat
 import android.media.MediaRecorder
+import android.os.Bundle
 import androidx.annotation.RequiresPermission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -26,15 +27,31 @@ class EncoderException(message: String, cause: Throwable? = null) : Exception(me
 /** [mimeType] is a constant of `MediaFormat`, such as `MIMETYPE_VIDEO_AVC`. */
 data class VideoEncoderSettings(val mimeType: String, val size: VideoSize, val fps: Int, val bitrate: Int)
 
-/** Encodes what [renderer] draws until the coroutine is cancelled. */
-suspend fun encodeVideo(renderer: VideoRenderer, settings: VideoEncoderSettings, onData: (EncodedData) -> Unit) =
-    encode(settings.mimeType, { it.videoFormat(settings) }) { codec ->
+/** Encodes what [renderer] draws until the coroutine is cancelled. [bitrate] is asked all the time. */
+suspend fun encodeVideo(
+    renderer: VideoRenderer,
+    settings: VideoEncoderSettings,
+    bitrate: () -> Int = settings::bitrate,
+    onData: (EncodedData) -> Unit,
+) = encode(settings.mimeType, { it.videoFormat(settings) }) { codec ->
         val surface = codec.createInputSurface()
         try {
             codec.start()
+            var currentBitrate = settings.bitrate
+            fun followBitrate() {
+                val wanted = bitrate()
+                if (wanted != currentBitrate) {
+                    val parameters = Bundle()
+                    parameters.putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, wanted)
+                    codec.setParameters(parameters)
+                    currentBitrate = wanted
+                }
+            }
+            followBitrate()
             renderer.setEncoder(surface, settings.size)
             while (true) {
                 currentCoroutineContext().ensureActive()
+                followBitrate()
                 codec.takeOutput(timeoutUs = 10_000, onData)
             }
         } finally {

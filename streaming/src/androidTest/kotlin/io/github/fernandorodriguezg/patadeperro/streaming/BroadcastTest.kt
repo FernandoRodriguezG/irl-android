@@ -8,6 +8,7 @@ import io.github.fernandorodriguezg.patadeperro.media.CameraControls
 import io.github.fernandorodriguezg.patadeperro.media.CameraFacing
 import io.github.fernandorodriguezg.patadeperro.media.VideoRenderer
 import io.github.fernandorodriguezg.patadeperro.media.VideoSize
+import io.github.fernandorodriguezg.patadeperro.protocol.AdaptiveBitrate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -52,7 +53,11 @@ class BroadcastTest {
                 val stop = Job()
                 withTimeout(60.seconds) {
                     // Small, because the emulator has no hardware encoder.
-                    val settings = StreamSettings(size = VideoSize(640, 360), videoBitrate = 800_000)
+                    val settings = StreamSettings(
+                        size = VideoSize(640, 360),
+                        videoBitrate = 800_000,
+                        adaptiveBitrate = AdaptiveBitrate.Speed.FAST,
+                    )
                     broadcast(address, settings, renderer, StreamControls(stop)) {
                         isLive = true
                         launch {

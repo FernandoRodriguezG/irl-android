@@ -27,6 +27,7 @@
     <string name="live_reconnecting">Connection lost. Trying again…</string>
     <string name="live_stopping">Stopping…</string>
     <string name="live_on">LIVE</string>
+    <string name="live_on_stats">LIVE · %1$.1f Mbit/s · %2$d ms</string>
     <string name="live_channel">Live stream</string>
     <string name="live_notification">Your camera and microphone are in use. Tap to open the app.</string>
     <string name="settings_title">Settings</string>
@@ -38,6 +39,11 @@
     <string name="settings_bitrate">Video bitrate</string>
     <string name="settings_bitrate_value">%1$d Mbit/s</string>
     <string name="settings_bitrate_hint">Stay well below your upload speed and the limit of your platform.</string>
+    <string name="settings_adaptive">Adaptive bitrate (SRT)</string>
+    <string name="settings_adaptive_off">Off</string>
+    <string name="settings_adaptive_slow">Slow</string>
+    <string name="settings_adaptive_fast">Fast</string>
+    <string name="settings_adaptive_hint">Lowers the video bitrate while the network is slow. Fast reacts sooner, and Slow keeps a steadier picture.</string>
     <string name="settings_stabilization">Stabilization</string>
     <string name="settings_stabilization_hint">Smooths out your steps. It cuts off the edges of the picture, and has no effect on cameras without it.</string>
     <string name="settings_close">Done</string>
