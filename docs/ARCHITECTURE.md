@@ -69,8 +69,11 @@ Camera2 -> SurfaceTexture -> GL compositor -> MediaCodec -> FLV    -> RTMP(S)
 
 - Moblin is MIT, Copyright (c) 2023 Erik Moqvist. Ported files name the original file and that notice.
 - NexusIRL and Vivid are MIT. Nothing has been copied from them.
-- `AdaptiveBitrateSrtBelabox.swift` says its algorithm comes from BELABOX's belacoder, and SRTLA was
-  designed for BELABOX. Check those projects' licenses before porting either, and do not read their code
-  to write ours until that is settled.
+- BELABOX's belacoder is GPL-3.0 and its srtla is AGPL-3.0 (license field of the original repositories on
+  GitHub, checked on 2026-12-31). Neither can be copied into an MIT project.
+  - `AdaptiveBitrateSrtBelabox.swift` says its algorithm comes from belacoder. We do not port that file.
+    `AdaptiveBitrateSrtFight.swift` names no such origin.
+  - SRTLA: do not read BELABOX's code to write ours. Moblin's client is published as MIT and names no other
+    origin. Ask its author about that before porting it.
 - Moblin's sounds have their own terms (`AboutAttributionsSettingsView.swift` lists CC0 and CC BY).
   No image, sound or icon has been copied.

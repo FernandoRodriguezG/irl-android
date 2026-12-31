@@ -28,6 +28,20 @@ class SrtInteropTest {
     fun `publishes H265 and AAC`() = publish("h265.ts", "h265")
 
     @Test
+    fun `publishes encrypted`() = publish("h264.ts", "encrypted", options = "&passphrase=$PASSPHRASE")
+
+    @Test
+    fun `publishes encrypted with a long key`() =
+        publish("h265.ts", "encrypted256", options = "&passphrase=$PASSPHRASE&pbkeylen=32")
+
+    @Test
+    fun `reports a wrong or missing passphrase`() {
+        for (options in listOf("&passphrase=wrong-passphrase", "")) {
+            assertFailsWith<SrtException> { publish("h264.ts", "encrypted", options = options) }
+        }
+    }
+
+    @Test
     fun `recovers lost packets`() {
         LossyRelay(PORT, loss = 0.1).use { relay ->
             publish("h264.ts", "lossy", relay.port)
@@ -41,11 +55,11 @@ class SrtInteropTest {
         assertFailsWith<SrtException> { publish("h264.ts", "forbidden") }
     }
 
-    private fun publish(file: String, name: String, port: Int = PORT) = runBlocking {
+    private fun publish(file: String, name: String, port: Int = PORT, options: String = "") = runBlocking {
         val chunks = media.resolve(file).readBytes().toList().chunked(1316) { it.toByteArray() }
         val channel = Channel<ByteArray>(Channel.UNLIMITED)
         withTimeout(20.seconds) {
-            val url = SrtUrl.parse("srt://127.0.0.1:$port?streamid=publish:$name&latency=500")
+            val url = SrtUrl.parse("srt://127.0.0.1:$port?streamid=publish:$name&latency=500$options")
             val client = async { SrtClient().publish(url, channel) }
             for (chunk in chunks) {
                 channel.send(chunk)
@@ -57,6 +71,7 @@ class SrtInteropTest {
     }
 
     private companion object {
+        const val PASSPHRASE = "test%20passphrase"
         const val PORT = 18_890
         val DURATION = 3000.milliseconds
     }

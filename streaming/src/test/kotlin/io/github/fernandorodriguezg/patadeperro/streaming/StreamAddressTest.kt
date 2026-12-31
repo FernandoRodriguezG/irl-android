@@ -3,6 +3,7 @@ package io.github.fernandorodriguezg.patadeperro.streaming
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class StreamAddressTest {
     @Test
@@ -28,6 +29,16 @@ class StreamAddressTest {
         assertEquals("srt://h:1?streamid=key", StreamAddress.join("srt://h:1", "key"))
         assertEquals("srt://h:1?streamid=old", StreamAddress.join("srt://h:1?streamid=old", ""))
         assertEquals("new", StreamAddress.parse(StreamAddress.join("srt://h:1?streamid=old", "new")).key)
+    }
+
+    @Test
+    fun `keeps the passphrase apart`() {
+        val address = StreamAddress.parse("srt://h:1?passphrase=a%26%20passphrase&streamid=id")
+        assertEquals("srt://h:1?latency=3000", address.server)
+        assertEquals("a& passphrase", address.passphrase)
+        assertTrue(address.isEncrypted)
+        val joined = StreamAddress.join(address.server, address.key, address.passphrase)
+        assertEquals("srt://h:1?latency=3000&streamid=id&passphrase=a%26%20passphrase", joined)
     }
 
     @Test

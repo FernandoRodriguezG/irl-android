@@ -18,6 +18,7 @@ import java.security.SecureRandom
 internal class SrtSession(
     private val streamId: String?,
     latencyMs: Int,
+    private val encryption: Encryption? = null,
     random: SecureRandom = SecureRandom(),
     private val output: (ByteArray) -> Unit,
 ) {
@@ -60,12 +61,14 @@ internal class SrtSession(
         for (offset in data.indices step PAYLOAD_SIZE) {
             val size = minOf(PAYLOAD_SIZE, data.size - offset)
             message = message % MAX_MESSAGE + 1
+            val payload = encryption?.apply(sequence, data, offset, size) ?: data.copyOfRange(offset, offset + size)
+            val flags = if (encryption != null) WHOLE_MESSAGE or FIRST_KEY else WHOLE_MESSAGE
             val packet = ByteBuffer.allocate(HEADER_SIZE + size)
                 .putInt(sequence)
-                .putInt(WHOLE_MESSAGE or message)
+                .putInt(flags or message)
                 .putInt(timestamp(nowUs))
                 .putInt(peerSocketId)
-                .put(data, offset, size)
+                .put(payload)
             buffer.add(DataPacket(sequence, packet.array(), nowUs))
             sequence = (sequence + 1) and MAX_SEQUENCE
         }
@@ -151,9 +154,14 @@ internal class SrtSession(
                 sendHandshake(nowUs)
             }
             Handshake.CONCLUSION -> if (state == State.CONCLUSION) {
+                // Without an answer the server would not understand anything.
+                val answerSize = handshake.extensions?.keyMaterial?.size ?: 0
+                if (encryption != null && answerSize < encryption.keyMaterial.size) {
+                    throw SrtRejectedException(SrtRejectedException.WRONG_PASSPHRASE)
+                }
                 state = State.CONNECTED
                 peerSocketId = handshake.socketId
-                latencyMs = maxOf(latencyMs, handshake.latencyMs ?: 0)
+                latencyMs = maxOf(latencyMs, handshake.extensions?.latencyMs ?: 0)
                 lastReceivedUs = nowUs
             }
             in FIRST_REJECTION..Int.MAX_VALUE -> throw SrtRejectedException(handshake.type)
@@ -191,7 +199,8 @@ internal class SrtSession(
         val handshake = if (state == State.INDUCTION) {
             Handshake(sequence, Handshake.INDUCTION, socketId, cookie = 0)
         } else {
-            Handshake(sequence, Handshake.CONCLUSION, socketId, cookie, latencyMs, streamId)
+            val extensions = Handshake.Extensions(latencyMs, streamId, encryption?.keyMaterial)
+            Handshake(sequence, Handshake.CONCLUSION, socketId, cookie, extensions)
         }
         emit(handshake.toPacket(timestamp(nowUs)), nowUs)
     }
@@ -216,6 +225,7 @@ internal class SrtSession(
         private const val FIRST_REJECTION = 1000
         private const val MAX_MESSAGE = 0x03FF_FFFF
         private const val WHOLE_MESSAGE = 0xE000_0000.toInt()
+        private const val FIRST_KEY = 0x0800_0000
         private const val RESENT = 0x04
     }
 }

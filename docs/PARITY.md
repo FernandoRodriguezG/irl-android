@@ -33,10 +33,10 @@ Paths are relative to `Moblin/` unless they start with another top-level folder.
 | Feature | Swift source | Android equivalent | Prio | Diff | Status |
 |---|---|---|---|---|---|
 | MPEG-TS muxing | `HK/Mpeg/MpegTsWriter.swift` and siblings | `:protocol:mpegts`, H.264, H.265 and AAC. Missing: Opus, timecodes | P0 | M | In progress |
-| SRT publish | `HK/Srt/SrtSender.swift` ("Moblin"), `SrtStreamOfficial.swift` (libsrt) | `:protocol:srt`, a Kotlin port of the Swift sender. Missing: encryption, statistics; libsrt through the NDK stays the fallback | P0 | XL | In progress |
+| SRT publish | `HK/Srt/SrtSender.swift` ("Moblin"), `SrtStreamOfficial.swift` (libsrt) | `:protocol:srt`, a Kotlin port of the Swift sender. Missing: statistics; libsrt through the NDK stays the fallback | P0 | XL | In progress |
 | SRTLA bonding | `Media/Srtla/Client/`, `Media/Srtla/Common/` | Pure Kotlin logic; sockets bound with `Network.bindSocket` | P0 | L | Not started |
 | Connection priorities | `SettingsStreamSrtConnectionPriorities` | Same logic | P1 | S | Not started |
-| Adaptive bitrate (BELABOX, fast, slow, custom) | `Media/AdaptiveBitrate/` | Pure Kotlin; see the license note in `ARCHITECTURE.md` | P0 | M | Not started |
+| Adaptive bitrate (BELABOX, fast, slow, custom) | `Media/AdaptiveBitrate/` | Pure Kotlin. Fast, slow and custom. Not the BELABOX one, whose origin is GPL-3.0, see `ARCHITECTURE.md` | P0 | M | Not started |
 | Reconnection and disconnect protection | `ModelStream.swift`, `ModelDisconnectProtection.swift` | Coroutines. Missing: `NetworkCallback` to react faster, and disconnect protection | P0 | M | In progress |
 
 ## Phase 3: chat and platforms

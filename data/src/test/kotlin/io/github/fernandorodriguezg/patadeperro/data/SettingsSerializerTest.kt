@@ -18,7 +18,7 @@ class SettingsSerializerTest {
     private val key = newKey()
     private val box = SecretBox { key }
     private val settings = Settings(
-        stream = StreamTarget("rtmps://example.com/app", "live_secret", isPortrait = true),
+        stream = StreamTarget("rtmps://example.com/app", "live_secret", isPortrait = true, passphrase = "other secret"),
         quality = VideoQuality(height = 1080, fps = 60, bitrate = 6_000_000),
     )
 

@@ -37,7 +37,9 @@ class SrtUrlTest {
             "rtmp://host:1",
             "srt://host:1?latency=x",
             "srt://host:1?latency=70000",
-            "srt://host:1?passphrase=0123456789",
+            "srt://host:1?passphrase=secret",
+            "srt://host:1?passphrase=" + "secret".repeat(14),
+            "srt://host:1?pbkeylen=17",
             "srt://host:1?streamid=secret%zz",
             "srt://host:1?streamid=" + "x".repeat(513),
         )
@@ -48,7 +50,17 @@ class SrtUrlTest {
     }
 
     @Test
-    fun `hides the stream id`() {
-        assertFalse("secret" in SrtUrl.parse("srt://host:1?streamid=secret").toString())
+    fun `parses encryption`() {
+        val url = SrtUrl.parse("srt://host:1?passphrase=a%20passphrase&pbkeylen=32")
+        assertEquals("a passphrase" to 32, url.passphrase to url.keyLength)
+        assertEquals("srt://host:1?latency=3000&pbkeylen=32", url.server)
+        val plain = SrtUrl.parse("srt://host:1?passphrase=&pbkeylen=0")
+        assertEquals(null to 16, plain.passphrase to plain.keyLength)
+    }
+
+    @Test
+    fun `hides the secrets`() {
+        val url = SrtUrl.parse("srt://host:1?streamid=secret&passphrase=secretsecret")
+        assertFalse("secret" in url.toString() + url.server)
     }
 }
