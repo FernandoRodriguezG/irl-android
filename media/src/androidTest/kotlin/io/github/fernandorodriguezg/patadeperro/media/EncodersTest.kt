@@ -1,6 +1,7 @@
 package io.github.fernandorodriguezg.patadeperro.media
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.media.MediaFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -15,44 +16,62 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class EncodersTest {
+    private val size = VideoSize(640, 360)
+
     @Test
     fun changesTheBitrateWhileEncoding() {
-        val size = VideoSize(640, 360)
-        val settings = VideoEncoderSettings(MediaFormat.MIMETYPE_VIDEO_AVC, size, fps = 30, bitrate = 3_000_000)
-        val bitrate = AtomicInteger(settings.bitrate)
+        val (high, changed) = measure(HIGH, LOW)
+        // Tells an encoder that ignores the change from one that cannot reach the low bitrate at all.
+        val (low) = measure(LOW)
+        assertTrue(changed in 1..high / 2, "$high bit/s, changed to $changed. From the start: $low")
+    }
+
+    /** Encodes with each of the [bitrates] in turn, and returns what the encoder really used. */
+    private fun measure(vararg bitrates: Int): List<Int> {
+        val settings = VideoEncoderSettings(MediaFormat.MIMETYPE_VIDEO_AVC, size, fps = 30, bitrate = bitrates[0])
+        val bitrate = AtomicInteger(bitrates[0])
         val bytes = AtomicInteger()
-        VideoRenderer().use { renderer ->
+        return VideoRenderer().use { renderer ->
             renderer.setInputSize(size)
             runBlocking(Dispatchers.Default) {
-                val drawing = launch { drawNoise(renderer, size) }
+                val drawing = launch { drawNoise(renderer) }
                 val encoding = launch {
                     encodeVideo(renderer, settings, bitrate::get) { bytes.addAndGet(it.bytes.size) }
                 }
-                delay(4.seconds)
-                val high = bytes.getAndSet(0)
-                bitrate.set(300_000)
-                delay(2.seconds) // The encoder needs a moment.
-                bytes.set(0)
-                delay(4.seconds)
-                val low = bytes.get()
+                val results = bitrates.map {
+                    bitrate.set(it)
+                    delay(2.seconds) // The encoder needs a moment.
+                    bytes.set(0)
+                    delay(4.seconds)
+                    bytes.get() * 8 / 4
+                }
                 encoding.cancelAndJoin()
                 drawing.cancelAndJoin()
-                assertTrue(low in 1..high / 2, "$high bytes, then $low")
+                results
             }
         }
     }
 
-    /** Moving noise, so that the encoder needs all the bits that it gets. */
-    private suspend fun drawNoise(renderer: VideoRenderer, size: VideoSize) {
+    /** Faint noise. It needs many bits, but almost none if the encoder has to save. */
+    private suspend fun drawNoise(renderer: VideoRenderer) {
         val random = Random(1)
-        val pixels = IntArray(size.width * size.height / 16) { random.nextInt() or (0xFF shl 24) }
-        val noise = Bitmap.createBitmap(pixels, size.width / 4, size.height / 4, Bitmap.Config.ARGB_8888)
+        val margin = 32
+        val width = size.width + margin
+        val pixels = IntArray(width * (size.height + margin)) {
+            val gray = 128 + random.nextInt(-24, 24)
+            Color.rgb(gray, gray, gray)
+        }
+        val noise = Bitmap.createBitmap(pixels, width, size.height + margin, Bitmap.Config.ARGB_8888)
         while (true) {
             val canvas = renderer.input.lockCanvas(null)
-            canvas.scale(5f, 5f)
-            canvas.drawBitmap(noise, -random.nextFloat() * 20, -random.nextFloat() * 10, null)
+            canvas.drawBitmap(noise, -random.nextInt(margin).toFloat(), -random.nextInt(margin).toFloat(), null)
             renderer.input.unlockCanvasAndPost(canvas)
             delay(33.milliseconds)
         }
+    }
+
+    private companion object {
+        const val HIGH = 3_000_000
+        const val LOW = 300_000
     }
 }
