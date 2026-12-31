@@ -18,6 +18,7 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.PortUnreachableException
+import java.security.SecureRandom
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -70,7 +71,12 @@ class SrtClient {
         }
 
     private class Connection(private val socket: DatagramSocket, url: SrtUrl) {
-        private val session = SrtSession(url.streamId, url.latencyMs, output = ::send)
+        private val session = SrtSession(
+            url.streamId,
+            url.latencyMs,
+            url.passphrase?.let { Encryption(it, url.keyLength, SecureRandom()) },
+            output = ::send,
+        )
         val isReady = CompletableDeferred<Unit>()
 
         @Volatile

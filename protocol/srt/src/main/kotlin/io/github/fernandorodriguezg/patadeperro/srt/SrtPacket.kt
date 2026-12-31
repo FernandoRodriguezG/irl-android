@@ -31,22 +31,27 @@ internal class Handshake(
     val type: Int,
     val socketId: Int,
     val cookie: Int,
-    /** Only in the last message. In milliseconds. */
-    val latencyMs: Int? = null,
-    val streamId: String? = null,
+    /** Only in the last message. */
+    val extensions: Extensions? = null,
 ) {
+    /** In an answer, a [keyMaterial] of 4 bytes is an error. */
+    class Extensions(val latencyMs: Int?, val streamId: String? = null, val keyMaterial: ByteArray? = null)
+
     fun toPacket(timestamp: Int): ByteArray {
         val isInduction = type == INDUCTION
-        // In the first message this is always 2. Later its bits say which extensions follow.
-        val extensions = if (isInduction) 2 else if (streamId == null) 1 else 5
-        val id = streamId?.toByteArray()
+        val id = extensions?.streamId?.toByteArray()
         // Texts travel as 32 bit words with their bytes in the opposite order.
         val words = id?.let { ByteArray((it.size + 3) / 4 * 4) { index -> it.getOrElse(index xor 3) { 0 } } }
-        val size = SIZE + (if (latencyMs != null) 16 else 0) + (if (words != null) 4 + words.size else 0)
+        val latencyMs = extensions?.latencyMs
+        val keyMaterial = extensions?.keyMaterial
+        val size = SIZE + (if (latencyMs != null) 16 else 0) +
+            listOfNotNull(keyMaterial, words).sumOf { 4 + it.size }
+        // In the first message this is always 2. Later its bits say which extensions follow.
+        val flags = if (isInduction) 2 else 1 + (if (keyMaterial != null) 2 else 0) + (if (words != null) 4 else 0)
         val packet = controlPacket(ControlType.HANDSHAKE, timestamp, socketId = 0, size = size)
             .putInt(if (isInduction) 4 else 5) // Version.
-            .putShort(0) // Not encrypted.
-            .putShort(extensions.toShort())
+            .putShort((keyMaterial?.let { it[KEY_SIZE_INDEX] / 2 } ?: 0).toShort()) // Key size in units of 8 bytes.
+            .putShort(flags.toShort())
             .putInt(sequence)
             .putInt(MAX_PACKET_SIZE)
             .putInt(FLOW_WINDOW)
@@ -60,6 +65,9 @@ internal class Handshake(
                 .putInt(SRT_FLAGS)
                 .putShort(latencyMs.toShort())
                 .putShort(latencyMs.toShort())
+        }
+        if (keyMaterial != null) {
+            packet.putShort(EXTENSION_KEY_REQUEST).putShort((keyMaterial.size / 4).toShort()).put(keyMaterial)
         }
         if (words != null) {
             packet.putShort(EXTENSION_STREAM_ID).putShort((words.size / 4).toShort()).put(words)
@@ -75,6 +83,9 @@ internal class Handshake(
         private const val MAX_PACKET_SIZE = 1500
         private const val EXTENSION_REQUEST: Short = 1
         private const val EXTENSION_RESPONSE = 2
+        private const val EXTENSION_KEY_REQUEST: Short = 3
+        private const val EXTENSION_KEY_RESPONSE = 4
+        private const val KEY_SIZE_INDEX = 15
         private const val EXTENSION_STREAM_ID: Short = 5
         private const val SRT_VERSION = 0x0001_0503
         private const val SRT_FLAGS = 0xBF // Everything except the stream mode.
@@ -95,20 +106,24 @@ internal class Handshake(
             val socketId = buffer.getInt()
             val cookie = buffer.getInt()
             buffer.position(buffer.position() + LOCALHOST.size)
-            return Handshake(sequence, type, socketId, cookie, readLatency(buffer))
+            return Handshake(sequence, type, socketId, cookie, readExtensions(buffer))
         }
 
-        private fun readLatency(buffer: ByteBuffer): Int? {
+        private fun readExtensions(buffer: ByteBuffer): Extensions {
             var latency: Int? = null
-            while (latency == null && buffer.remaining() >= 4) {
+            var keyMaterial: ByteArray? = null
+            while (buffer.remaining() >= 4) {
                 val type = buffer.getShort().toInt()
                 val size = minOf((buffer.getShort().toInt() and 0xFFFF) * 4, buffer.remaining())
                 if (type == EXTENSION_RESPONSE && size >= 12) {
                     latency = buffer.getShort(buffer.position() + 8).toInt() and 0xFFFF
                 }
-                buffer.position(buffer.position() + size)
+                val content = ByteArray(size).also(buffer::get)
+                if (type == EXTENSION_KEY_RESPONSE) {
+                    keyMaterial = content
+                }
             }
-            return latency
+            return Extensions(latency, keyMaterial = keyMaterial)
         }
     }
 }

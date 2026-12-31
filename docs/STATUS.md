@@ -8,7 +8,7 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 - `scripts/setup-android-sdk.sh` installs the SDK in about 20 seconds in a cloud session.
 - `:protocol:mpegts`: packs H.264 or H.265 and AAC for SRT.
   `scripts/test-mpegts-interop.sh` decodes its output with FFmpeg and compares every frame.
-- `:protocol:srt`: sends data over SRT and resends lost packets. No encryption yet.
+- `:protocol:srt`: sends data over SRT and resends lost packets. Encrypts with a passphrase.
   Unit tests, a fuzz target, and `scripts/test-srt-interop.sh`, which publishes to MediaMTX, also while
   losing 10% of the packets, and compares every recorded frame.
 - `:protocol:rtmp`: publishes H.264 or H.265 with AAC over RTMP and RTMPS. Unit tests, 3 fuzz targets, and
@@ -41,12 +41,13 @@ Phase 0 is approved by the owner. Phase 1 is in progress, starting with RTMP.
 | Encoding and streaming from the app | Yes | See the checks of the pull request, 10 seconds from an emulator, without the "Go live" screen | Live on Twitch from the Pixel Fold, with sound in sync, also after switching cameras, zooming and turning (owner, 2026-12-28). Upright with automatic rotation off, horizontal and vertical video, and works again after Stop. A wrong key shows an error without the key. Longest test: a few minutes |
 | Streaming with the app hidden and the screen off | Yes | See the checks of the pull request, 7 seconds each on emulators | Works on the Pixel Fold (owner, 2026-12-30) |
 | Encrypted settings | Yes | See the checks of the pull request, with the Keystore of the emulators, without the "Go live" screen | Not yet |
-| Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | Not yet |
-| Reconnection | Yes | See the checks of the pull request: the connection is cut on emulators, and both recordings are checked | Not yet |
-| SRT from the app | Yes | See the checks of the pull request, streams to a real server on emulators | Not yet |
+| Quality settings | Yes | See the checks of the pull request: the screen, and that the choice reaches the stream settings. Not a stream at 1080p or 60 fps | 1080p at 60 fps arrives as chosen (owner, 2026-12-31) |
+| Reconnection | Yes | See the checks of the pull request: the connection is cut on emulators, and both recordings are checked | Comes back after turning mobile data off and on (owner, 2026-12-31). Not recorded: changing from Wi-Fi to mobile data |
+| SRT from the app | Yes | See the checks of the pull request, streams to a real server on emulators, encrypted | Not yet |
 | `moblin://` links | Yes | See the checks of the pull request, opened through Android on emulators | Not yet |
 | Zoom buttons and mute | Yes | See the checks of the pull request: the buttons, and that a muted recording is silent | Not yet |
-| Torch, manual focus, stabilization | Yes | Only that the camera accepts them | Not yet |
+| Torch | Yes | Only that the camera accepts it | Works on the Pixel Fold (owner, 2026-12-31) |
+| Manual focus, stabilization | Yes | Only that the camera accepts them | Not yet |
 
 ## Owner decisions
 
@@ -72,7 +73,8 @@ Open:
 
 Phase 1: the one hour test on the phone. All features of the phase are in place, except tap to focus.
 
-Phase 2: SRT encryption and statistics. Check the BELABOX licenses before adaptive bitrate and SRTLA. Without
+Phase 2: SRT statistics and adaptive bitrate, starting from Moblin's "fast" and "slow" algorithms and not from the
+BELABOX one, see the licenses in `ARCHITECTURE.md`. Then SRTLA. Without
 adaptive bitrate, SRT loses packets when the network is slower than the chosen bitrate.
 
 ## Phone checklist
@@ -96,4 +98,4 @@ Test phone: Pixel Fold (first generation), Android 17.
 13. Stream for one hour over `rtmps://` in the background. Clap near the end: sound and picture must still
     match. Note whether the phone gets hot.
 14. Stream to an SRT server, for example OBS with a media source `srt://0.0.0.0:5000?mode=listener`. Stopping
-    takes about 3 seconds.
+    takes about 3 seconds. Try it with a passphrase too.

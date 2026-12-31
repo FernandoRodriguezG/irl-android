@@ -14,6 +14,7 @@ import io.github.fernandorodriguezg.patadeperro.streaming.StreamAddress
 class LiveForm {
     val server = TextFieldState()
     val key = TextFieldState()
+    val passphrase = TextFieldState()
     var isPortrait by mutableStateOf(false)
 
     val isComplete: Boolean
@@ -24,28 +25,34 @@ class LiveForm {
         get() = StreamAddress.isSrt(server.text.toString())
 
     val isUnencrypted: Boolean
-        get() = isSrt || server.text.trim().startsWith("rtmp://", ignoreCase = true)
+        get() = isSrt && passphrase.text.isEmpty() || server.text.trim().startsWith("rtmp://", ignoreCase = true)
 
     fun fill(target: StreamTarget) {
         server.setTextAndPlaceCursorAtEnd(target.server)
         key.setTextAndPlaceCursorAtEnd(target.key)
+        passphrase.setTextAndPlaceCursorAtEnd(target.passphrase)
         isPortrait = target.isPortrait
     }
 
-    fun toTarget() = StreamTarget(server.text.trim().toString(), key.text.trim().toString(), isPortrait)
+    fun toTarget() = StreamTarget(
+        server = server.text.trim().toString(),
+        key = key.text.trim().toString(),
+        isPortrait = isPortrait,
+        passphrase = passphrase.text.toString(),
+    )
 
-    /** The full address. It holds the stream key, so never show or log it. */
-    fun address(): String = StreamAddress.join(server.text.toString(), key.text.toString())
+    /** The full address. It holds the secrets, so never show or log it. */
+    fun address(): String = StreamAddress.join(server.text.toString(), key.text.toString(), passphrase.text.toString())
 
-    /** SRT addresses are often copied with the stream id inside. Moves it to the field that hides it. */
-    fun hideStreamId() {
-        if (isSrt && key.text.isBlank()) {
+    /** SRT addresses are often copied with the secrets inside. Moves them to the fields that hide them. */
+    fun hideSecrets() {
+        if (isSrt) {
             val address = try {
                 StreamAddress.parse(address())
             } catch (@Suppress("SwallowedException") exception: IllegalArgumentException) {
                 return // Going live shows the problem.
             }
-            fill(StreamTarget(address.server, address.key, isPortrait))
+            fill(StreamTarget(address.server, address.key, isPortrait, address.passphrase))
         }
     }
 }

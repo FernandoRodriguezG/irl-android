@@ -2,6 +2,7 @@ package io.github.fernandorodriguezg.patadeperro.srt
 
 import com.code_intelligence.jazzer.junit.FuzzTest
 import java.nio.ByteBuffer
+import java.security.SecureRandom
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -46,6 +47,34 @@ class SrtSessionTest {
         session.start(nowUs)
         answer(handshake(Handshake.INDUCTION))
         assertEquals(1403, assertFailsWith<SrtRejectedException> { answer(handshake(1403)) }.code)
+    }
+
+    @Test
+    fun `encrypts, and does not go on if the server does not understand`() {
+        val encryption = Encryption("a passphrase", 16, SecureRandom())
+        for (answer in listOf(encryption.keyMaterial, ByteArray(16), null)) {
+            session = SrtSession("a", 2000, encryption) { sent += ByteBuffer.wrap(it.copyOf()) }
+            socketId = 0
+            sent.clear()
+            session.start(nowUs)
+            answer(handshake(Handshake.INDUCTION))
+            assertEquals(0x0002_0007, sent.last().getInt(20)) // 16 byte key, and all three extensions.
+            val conclusion = handshake(Handshake.CONCLUSION, extensions = Handshake.Extensions(null, null, answer))
+            // Requests and answers only differ in their type.
+            if (answer != null) conclusion[HEADER_SIZE + 48 + 1] = 4
+            if (answer !== encryption.keyMaterial) {
+                assertFailsWith<SrtRejectedException> { answer(conclusion) }
+                continue
+            }
+            answer(conclusion)
+            sent.clear()
+            session.send(ByteArray(100), nowUs)
+            tick(5)
+            val packet = sent.single()
+            assertEquals(1, (packet.getInt(4) shr 27) and 3) // The first key.
+            assertContentEquals(ByteArray(100), encryption.apply(packet.getInt(0), packet.array(), 16, 100))
+            assertFalse(ByteArray(100).contentEquals(packet.array().copyOfRange(16, 116)))
+        }
     }
 
     @Test
@@ -220,11 +249,11 @@ class SrtSessionTest {
 
     private fun answer(packet: ByteArray) = session.receive(packet, packet.size, nowUs)
 
-    private fun handshake(type: Int, cookie: Int = 5): ByteArray {
+    private fun handshake(type: Int, cookie: Int = 5, extensions: Handshake.Extensions? = null): ByteArray {
         if (socketId == 0) {
             socketId = sent.first().getInt(40)
         }
-        return Handshake(sequence = 0, type, socketId = 1234, cookie).toPacket(0).also {
+        return Handshake(sequence = 0, type, socketId = 1234, cookie, extensions).toPacket(0).also {
             ByteBuffer.wrap(it).putInt(12, socketId)
         }
     }

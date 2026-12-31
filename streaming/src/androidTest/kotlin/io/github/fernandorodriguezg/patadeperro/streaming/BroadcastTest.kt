@@ -34,7 +34,8 @@ class BroadcastTest {
     fun streamsCameraAndMicrophone() = stream("rtmpServer", "/h264")
 
     @Test
-    fun streamsOverSrt() = stream("srtServer", "?streamid=publish:srt&latency=500")
+    fun streamsOverEncryptedSrt() =
+        stream("srtServer", "?streamid=publish:srt&latency=500&passphrase=test%20passphrase")
 
     private fun stream(argument: String, path: String) {
         val server = InstrumentationRegistry.getArguments().getString(argument)

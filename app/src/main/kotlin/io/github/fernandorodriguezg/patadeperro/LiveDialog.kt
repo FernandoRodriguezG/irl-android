@@ -48,6 +48,12 @@ fun LiveDialog(form: LiveForm, onStart: () -> Unit, onForget: () -> Unit, onDism
                         Text(text = stringResource(if (form.isSrt) R.string.live_stream_id else R.string.live_key))
                     },
                 )
+                if (form.isSrt) {
+                    OutlinedSecureTextField(
+                        state = form.passphrase,
+                        label = { Text(text = stringResource(R.string.live_passphrase)) },
+                    )
+                }
                 TextButton(onClick = onForget) {
                     Text(text = stringResource(R.string.live_forget))
                 }

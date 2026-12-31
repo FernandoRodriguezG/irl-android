@@ -24,7 +24,13 @@ data class VideoQuality(
 
 /** Where to stream, as the user typed it. */
 @Serializable
-data class StreamTarget(val server: String = "", val key: String = "", val isPortrait: Boolean = false) {
-    /** Hides the key, in case somebody logs this. */
+data class StreamTarget(
+    val server: String = "",
+    val key: String = "",
+    val isPortrait: Boolean = false,
+    /** Only for SRT. */
+    val passphrase: String = "",
+) {
+    /** Hides the secrets, in case somebody logs this. */
     override fun toString(): String = "StreamTarget(server=$server, isPortrait=$isPortrait)"
 }
